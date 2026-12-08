@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Guide de Genius Mapper</title>
+<style>
+  :root {
+    --bg: #10141b; --panel: #161c25; --raised: #1e2631; --border: #2c3644;
+    --text: #e6ebf2; --muted: #8a96a8; --accent: #7aa2ff; --warn: #f0b44c; --danger: #f0645a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  nav { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; overflow-y: auto;
+        background: var(--panel); border-right: 1px solid var(--border); padding: 24px 16px; }
+  nav .brand { font-size: 18px; font-weight: 700; margin: 0 8px 4px; }
+  nav .sub { color: var(--muted); font-size: 12px; margin: 0 8px 20px; }
+  nav a { display: block; color: var(--muted); text-decoration: none; padding: 5px 8px;
+          border-radius: 6px; font-size: 14px; }
+  nav a:hover { color: var(--text); background: var(--raised); }
+  nav .group { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1px;
+               text-transform: uppercase; margin: 18px 8px 6px; }
+  main { margin-left: 250px; padding: 40px 56px 80px; max-width: 980px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 48px 0 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  h3 { font-size: 16px; margin: 24px 0 8px; }
+  p, li { color: #cfd3d8; }
+  .lead { color: var(--muted); font-size: 16px; margin-bottom: 28px; }
+  code, kbd { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; }
+  kbd { background: var(--raised); border: 1px solid var(--border); border-bottom-width: 2px;
+        border-radius: 4px; padding: 1px 6px; color: var(--text); }
+  code { background: var(--raised); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+        padding: 12px 16px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  .note, .tip, .warn { border-radius: 8px; padding: 12px 16px; margin: 16px 0; border: 1px solid; }
+  .tip { background: #16203a; border-color: #3d5a9e; }
+  .note { background: var(--panel); border-color: var(--border); }
+  .warn { background: #2c2416; border-color: var(--warn); }
+  .tip strong { color: var(--accent); } .warn strong { color: var(--warn); }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 40px; margin: 12px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px;
+        border-radius: 50%; background: var(--accent); color: #0d1117; font-weight: 700;
+        display: grid; place-items: center; font-size: 13px; }
+  .figure { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .search { margin: 0 4px 14px; position: relative; }
+  .search input { width: 100%; padding: 8px 10px 8px 32px; border-radius: 8px; border: 1px solid var(--border);
+                  background: var(--raised); color: var(--text); font: inherit; font-size: 14px; outline: none; }
+  .search input:focus { border-color: var(--accent); }
+  .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
+  .results { margin: 0 4px 14px; }
+  .results .count { color: var(--muted); font-size: 12px; margin: 0 4px 6px; }
+  .results a { display: block; padding: 6px 8px; border-radius: 6px; margin-bottom: 2px; }
+  .results a b { display: block; color: var(--text); font-size: 13px; font-weight: 600; }
+  .results a span { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+  .results a span mark { background: none; color: var(--accent); font-weight: 600; }
+  mark.hit { background: rgba(122, 162, 255, .28); color: inherit; border-radius: 3px; padding: 0 1px; }
+  mark.hit.current { background: var(--warn); color: #10141b; }
+  main a { color: var(--accent); }
+  /* right-to-left languages (Arabic): the sidebar and everything that hangs off an edge swap sides */
+  [dir=rtl] nav { left: auto; right: 0; border-right: none; border-left: 1px solid var(--border); }
+  [dir=rtl] main { margin-left: 0; margin-right: 250px; }
+  [dir=rtl] th, [dir=rtl] td { text-align: right; }
+  [dir=rtl] .steps li { padding-left: 0; padding-right: 40px; }
+  [dir=rtl] .steps li::before { left: auto; right: 0; }
+  [dir=rtl] .search input { padding: 8px 32px 8px 10px; }
+  [dir=rtl] .search svg { left: auto; right: 10px; }
+  [dir=rtl] body { font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
+  [dir=rtl] strong, [dir=rtl] em, [dir=rtl] code { unicode-bidi: plaintext; }
+  @media (max-width: 800px) {
+    nav { position: static; width: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    main { margin-left: 0; padding: 24px 20px 60px; }
+    [dir=rtl] nav { border-left: none; }
+    [dir=rtl] main { margin-right: 0; }
+  }
+</style>
+</head>
+<body>
+<nav>
+<div class="brand">Genius Mapper</div>
+<div class="sub">Souris, clavier ou manette → la carte Genius Mapper</div>
+<div class="search">
+<svg aria-hidden="true" height="14" viewbox="0 0 16 16" width="14"><circle cx="7" cy="7" fill="none" r="5" stroke="#8a96a8" stroke-width="1.8"></circle><path d="M11 11l3.5 3.5" stroke="#8a96a8" stroke-linecap="round" stroke-width="1.8"></path></svg>
+<input aria-label="Rechercher dans le guide" autocomplete="off" id="q" placeholder="Rechercher dans le guide  ( / )" type="search"/>
+</div>
+<div class="results" hidden="" id="results"></div>
+<div class="group">Pour commencer</div>
+<a href="#what">Ce que fait GeniusMapper</a>
+<a href="#install">Installation</a>
+<a href="#first-run">Premier lancement</a>
+<a href="#main-window">La fenêtre et ses pages</a>
+<a href="#configurations">Configs, profils et la carte</a>
+<a href="#storage">Stockage de la carte et sauvegardes</a>
+<div class="group">Bases</div>
+<a href="#assigning">Affecter des touches</a>
+<a href="#right-click">Menu du clic droit</a>
+<a href="#additional">Affectations supplémentaires</a>
+<a href="#wheel">Molette et boutons latéraux</a>
+<a href="#profiles">Profils 1–4</a>
+<a href="#codes">Codes de configuration</a>
+<a href="#hotkeys">Raccourcis</a>
+<a href="#appearance">Apparence</a>
+<a href="#language">Langue</a>
+<div class="group">Avancé</div>
+<a href="#advanced">Options avancées</a>
+<a href="#right-stick">Stick droit : courbe et sensibilité</a>
+<a href="#smoothing">Le lissage en détail</a>
+<a href="#layer">ADS (LT maintenu)</a>
+<a href="#stick-output">Sortie du stick : déflexion, vitesse des touches, carré</a>
+<a href="#sticks-only">Sticks seuls : annuler la zone morte et la courbe du jeu, stick de vol brut</a>
+<a href="#analog">Comportement analogique</a>
+<a href="#favorites">Favoris</a>
+<a href="#assistant">Assistant</a>
+<a href="#behaviors">Comportements</a>
+<a href="#steps">Étapes de boutons</a>
+<a href="#continuous">Lecture continue</a>
+<a href="#recordings">Enregistrements</a>
+<a href="#polling">Taux d'interrogation</a>
+<div class="group">Manette en entrée</div>
+<a href="#hybrid">Manette + souris</a>
+<a href="#controller-sticks">Sticks et gâchettes</a>
+<a href="#controller-combos">Combos de pause et de profil</a>
+<a href="#controller-tester">Testeur de manette</a>
+<div class="group">La carte GeniusMapper</div>
+<a href="#usb">La carte GeniusMapper</a>
+<a href="#usb-modes">Appairage : maintenir View + Menu</a>
+<a href="#usb-slots">Enregistrer sur la carte</a>
+<a href="#usb-devices">Appareils sur la carte</a>
+<a href="#board-devices">Page Appareils</a>
+<a href="#kbm-output">Sortie clavier + souris</a>
+<a href="#connection">Page Connexion</a>
+<a href="#phone-page">Page pour téléphone (sans PC)</a>
+<a href="#firmware">Mises à jour du firmware</a>
+<a href="#usb-calibrate">Vitesse de rotation sur la carte</a>
+<a href="#usb-led">Couleurs de la LED</a>
+<a href="#remote-play">PlayStation Remote Play</a>
+<div class="group">Studio</div>
+<a href="#studio">Studio</a>
+<a href="#gm-assist">GM Assist</a>
+<a href="#pattern-designer">Pattern Designer</a>
+<a href="#draw-pattern">Dessiner la forme</a>
+<div class="group">Aide</div>
+<a href="#diagnostics">Diagnostic et journal de la carte</a>
+<a href="#logs">Journaux</a>
+<a href="#share-logs">Partager les journaux avec l'assistance</a>
+<a href="#troubleshooting">Dépannage</a>
+<a href="#limits">Bon à savoir</a>
+</nav>
+<main>
+<h1>Guide de Genius Mapper</h1>
+<p class="lead">GeniusMapper vous permet de jouer à n'importe quel jeu à votre façon. Branchez une souris, un clavier ou une manette sur la carte GeniusMapper, et la carte en fait la manette qu'attend la console ou le PC. La carte fait tout le travail : aucun pilote, et rien ne doit tourner sur le PC pendant que vous jouez.</p>
+<h2 id="what">Ce que fait GeniusMapper</h2>
+<ul>
+<li><strong>La carte</strong> se place entre vos appareils et la console ou le PC. Elle lit votre souris, votre clavier ou votre manette et envoie une manette (Xbox, DualSense) ou un clavier et une souris.</li>
+<li><strong>L'app</strong> (ce programme, sur un PC Windows) sert à tout régler : quelle touche appuie sur quel bouton, la vitesse de visée, les profils, et plus. Vous enregistrez votre configuration sur la carte, et la carte la garde.</li>
+<li><strong>La page téléphone</strong> est une petite page de réglages servie par la carte elle-même. Ouvrez <strong>http://geniusmapper.local</strong> sur un téléphone ou une tablette pour changer votre configuration sans PC.</li>
+<li><strong>PlayStation Remote Play</strong> : la carte peut aussi jouer sur une PS5 par votre réseau domestique, sans câble vers la PS5.</li>
+</ul>
+<div class="tip"><strong>Restez simple :</strong> l'app et la page téléphone ne montrent que les réglages de tous les jours (<em>Basique</em>). Passez en <em>Avancé</em> pour tout voir. Touchez le petit <strong>?</strong> à côté d'un réglage pour savoir ce qu'il fait : toutes les explications sont dans ce guide.</div>
+<h2 id="install">Installation</h2>
+<ol class="steps">
+<li>Décompressez <strong>GeniusMapper-&lt;version&gt;-portable.zip</strong> où vous voulez et lancez
+      <strong>GeniusMapper.exe</strong>, ou lancez l'installateur pour une entrée dans le menu Démarrer. Windows peut
+      afficher <em>Windows a protégé votre ordinateur</em> car l'application n'est pas signée : cliquez sur
+      <em>Informations complémentaires › Exécuter quand même</em>.</li>
+<li>Aucun pilote n'est nécessaire : la carte fait le mappage et apparaît comme une manette normale.</li>
+<li>Vos configs et sauvegardes sont dans <strong>Documents\Genius Mapper</strong> (Diagnostic › Ouvrir le dossier
+      de mes fichiers) et y restent si vous désinstallez. <strong>Diagnostic › Lancer l'autotest</strong> vérifie
+      l'application.</li>
+</ol>
+<h2 id="first-run">Premier lancement</h2>
+<ol class="steps">
+<li>Branchez la souris et le clavier (ou la manette) sur le hub de la carte, et l'USB-C de la carte sur le PC ou la
+      console.</li>
+<li>Ouvrez l'app. Branchez la carte sur ce PC en USB, ou choisissez-la dans Connexion › Bluetooth (elle apparaît comme <em>GeniusMapper BT</em>). Le voyant en haut passe au vert une fois connecté.</li>
+<li>La première fois en Bluetooth ou par le réseau, l'app vous demande d'appairer : maintenez <strong>View + Menu</strong> sur la manette branchée sur la carte pendant 3 secondes (pas de manette ? voir <a href="#usb-modes">Appairage</a>). L'USB n'a jamais besoin d'appairage.</li>
+<li>Sur la page <strong>Mappage</strong>, cliquez sur un bouton du dessin et appuyez sur la touche voulue sur le
+      clavier de la carte. Vos modifications tournent tout de suite sur la carte : essayez-les.</li>
+<li>Cliquez sur <strong>Enregistrer sur la carte</strong> (en haut à droite). La carte garde cette configuration comme celle par défaut et la lance à chaque démarrage. Fermer et rouvrir l'appli pendant que la carte reste allumée ramène la configuration que vous aviez ouverte ; après un redémarrage de la carte (débranchée, coupure de courant), c'est sa configuration par défaut qui s'ouvre.</li>
+<li>Enregistrez-la aussi sur le PC (<strong>Configs › Enregistrer</strong>) pour y revenir.</li>
+</ol>
+<h2 id="main-window">La fenêtre et ses pages</h2>
+<p>En haut : la config en cours (un point • signale des modifications non enregistrées), le voyant de la carte (vert =
+connectée ; cliquez pour la page Connexion) et <strong>Enregistrer sur la carte</strong>. À gauche, une page par
+sujet :</p>
+<table>
+<tr><th>Page</th><th>Contenu</th></tr>
+<tr><td><strong id="mapping">Mappage</strong></td><td>Ce que lit la carte (souris et clavier, souris et manette), le
+      DPI de la souris et la touche pause ; le dessin de la manette avec Mappages supplémentaires, Options avancées,
+      Favoris et l'assistant ; les profils de cette config en bas.</td></tr>
+<tr><td><strong>Configs</strong></td><td>Nouvelle, ouvrir, enregistrer, enregistrer sous, dupliquer, renommer et
+      supprimer les configs de ce PC ; codes de config ; faire de la config en cours celle par défaut de la
+      carte.</td></tr>
+<tr><td><strong>Stockage de la carte</strong></td><td>Les configs enregistrées sur la carte, celle par défaut (★), les
+      sauvegardes.</td></tr>
+<tr><td><strong>Sortie</strong></td><td>Ce que voit le PC ou la console : Xbox, clavier + souris, DualSense, ou passthrough (comme la manette branchée).</td></tr>
+<tr><td><strong>Appareils</strong></td><td>Ce qui est branché sur la carte, par Souris, Claviers et Manettes ; quelle
+      souris et quel clavier pilotent la manette ; fréquences d'interrogation.</td></tr>
+<tr><td><strong>Connexion</strong></td><td>USB, Bluetooth, Wi-Fi ou Ethernet ; appairage ; la page téléphone ; firmware.</td></tr>
+<tr><td><strong>Diagnostic</strong></td><td>Ressources de la carte, fréquence et réactivité, journal de la carte avec
+      filtres, Réinitialiser les appareils USB, journaux de l'application.</td></tr>
+<tr><td><strong>Remote Play</strong></td><td>Jouer sur une PS5 via votre réseau domestique.</td></tr>
+<tr><td><strong>Paramètres</strong></td><td>Thème, dessin de la manette, fond, langue, raccourcis, favoris ; sous Général, les notes quand vous atteignez le plafond de rotation (désactivées par défaut).</td></tr>
+<tr><td><strong id="about">À propos</strong></td><td>La version et le numéro de build de l'app, le firmware de la carte (ou le dernier vu quand elle n'est pas branchée), <em>Copier les versions</em> pour signaler un bug, et <em>Journaux</em> pour <a href="#share-logs">partager les journaux</a>. Aussi Aide › À propos.</td></tr>
+<tr><td><strong id="guide-page">Guide</strong></td><td>Juste après À propos : ouvre ce guide, ou va directement à un sujet (premiers pas, la page téléphone, Remote Play, partager les journaux, dépannage). Aussi Aide › Guide d'utilisation (<kbd>F12</kbd>).</td></tr>
+</table>
+<p>Les petits boutons <strong>?</strong> ouvrent ce guide à la section correspondante : l'app garde des écrans courts et les explications sont ici. Menu <strong>Aller</strong> : <kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>Ctrl</kbd>+<kbd>9</kbd> vont aux pages.</p>
+<h2 id="assigning">Affecter des touches</h2>
+<p>Cliquez sur n'importe quel bouton ou gâchette de la manette, puis appuyez sur une touche, cliquez avec un bouton de souris ou faites défiler dans le cadre en pointillés. <em>Effacer</em> le retire ; <em>Annuler</em> garde l'ancien.</p>
+<ul>
+<li><strong>Stick gauche</strong> : cliquez dessus pour définir les quatre touches de direction et le clic du stick.</li>
+<li><strong>Stick droit</strong> : cliquez dessus pour définir le clic du stick, avec des raccourcis vers sa courbe et ses réglages analogiques.</li>
+<li>Un bouton, une gâchette ou un stick sans rien affiche <em>Non défini</em>.</li>
+</ul>
+<p>Vous ne pouvez pas affecter le raccourci ni une touche de changement de profil à un bouton, car ils sont réservés.</p>
+<h2 id="right-click">Menu du clic droit</h2>
+<table>
+<tr><th>Élément</th><th>Ce qu'elle fait</th></tr>
+<tr><td>Modifier…</td><td>Change la touche principale de ce bouton (comme un clic gauche).</td></tr>
+<tr><td>Copier / Coller</td><td>Copiez les affectations, comportements et étapes d'un bouton, puis faites un clic droit sur un autre bouton et Collez pour lui donner la même configuration.</td></tr>
+<tr><td>Effacer</td><td>Retire tout ce qui est affecté à ce bouton. Sur <strong>LT / RT</strong> (L2 / R2) avec une manette, la gâchette de la manette elle-même est aussi désactivée, pour que la gâchette soit vraiment vide.</td></tr>
+<tr><td>LT de la manette fonctionne</td><td>(LT / RT, avec une manette) cochez pour que la gâchette de la manette l'actionne à nouveau, décochez pour la désactiver.</td></tr>
+<tr><td>Options…</td><td>Chaque entrée qui actionne ce bouton, avec son nom et son comportement (appui, double appui, maintien, bascule ; maintenir un temps, double tape), plus ses étapes de boutons.</td></tr>
+</table>
+<p>Clic droit sur un <strong>stick</strong> pour :</p>
+<table>
+<tr><th>Élément</th><th>Ce qu'elle fait</th></tr>
+<tr><td>Effacer le stick gauche / Effacer le stick droit</td><td>Plus rien ne déplace le stick : ses touches de direction sont retirées, ainsi que tout ce qui le déplaçait (la souris sur le stick droit, le stick de la manette). Le clic du stick est conservé. L'étiquette affiche <em>Non défini</em>.</td></tr>
+<tr><td>La souris déplace le stick droit</td><td>(Souris et clavier, Manette + souris) activé par défaut ; décochez pour retirer la souris du stick, cochez pour la remettre après un Effacer.</td></tr>
+<tr><td>Le stick gauche de la manette fonctionne / le stick droit fonctionne (aussi)</td><td>(Avec une manette) le stick de la manette déplace le stick virtuel. Décochez pour le désactiver, par exemple pour n'utiliser que la croix, ou pour qu'il ne puisse pas être bousculé.</td></tr>
+<tr><td>Activer le comportement analogique</td><td>Et ses réglages (voir <a href="#analog">Comportement analogique</a>).</td></tr>
+<tr><td>Modifier le clic du stick / Options du clic du stick</td><td>Le bouton de clic du stick.</td></tr>
+</table>
+<h2 id="additional">Affectations supplémentaires</h2>
+<p>Un bouton peut avoir plusieurs entrées, et une entrée peut actionner plusieurs boutons.</p>
+<ul>
+<li><strong>Touche supplémentaire pour un bouton</strong> : <kbd>F</kbd> actionne déjà X et vous voulez que <kbd>G</kbd> actionne aussi X. Cliquez sur <em>Ajouter une affectation</em> → <em>+ Ajouter une affectation</em> → appuyez sur <kbd>G</kbd> → cochez X.</li>
+<li><strong>Combo</strong> : cochez plusieurs commandes, par exemple LB et RB, et une seule touche les actionne ensemble.</li>
+<li>Les <em>Options…</em> de chaque ligne permettent de <strong>nommer</strong> l'affectation et de définir son comportement (voir <a href="#behaviors">Comportements</a>).</li>
+<li><strong>+ Ajouter une lecture continue</strong> crée une séquence qui n'a besoin d'aucune touche (voir <a href="#continuous">Lecture continue</a>).</li>
+</ul>
+<p>Ouvrez-les avec <em>Ajouter une affectation</em> ou <strong>Outils › Affectations supplémentaires</strong> (<kbd>Ctrl</kbd>+<kbd>M</kbd>).</p>
+<p><strong>Sur le dessin de la manette</strong>, chaque étiquette ne montre que la première affectation. Les autres sont derrière le petit badge <strong>+1</strong> au coin extérieur de l'étiquette : cliquez dessus pour la liste. Par exemple sur RT : <code>RT = R2</code> sur l'étiquette, et le badge montre <code>LMB → RT</code>. La liste sert seulement à consulter ; <em>Modifier dans Affectations supplémentaires…</em> ouvre la fenêtre pour les changer.</p>
+<h2 id="wheel">Molette et boutons latéraux</h2>
+<p>Les boutons latéraux (<code>Mouse4</code>, <code>Mouse5</code>), le bouton du milieu et la molette peuvent tous être affectés. Chaque cran de molette devient un appui rapide sur le bouton affecté (60 ms par défaut ; modifiable dans Avancé › Général). Les défilements rapides sont mis en file pour ne perdre aucun cran ; tout ce qui a plus d'une seconde de retard est ignoré pour que la manette ne traîne jamais loin derrière votre main.</p>
+<div class="tip"><strong>Bons usages :</strong> molette haut/bas → croix haut/bas pour faire défiler les menus, ou LB/RB pour changer d'onglet ou de rangée.</div>
+<h2 id="profiles">Profils 1–4</h2>
+<p>Une configuration contient plusieurs <strong>profils</strong>, affichés en bas de la fenêtre principale entre le raccourci et Démarrer. Chaque profil a ses propres affectations, comportements, sensibilité, courbes, ADS, réglages analogiques, étapes de boutons et lecture continue. Votre souris, votre clavier, le DPI, Muet, le raccourci de pause et le taux d'interrogation sont partagés par tous.</p>
+<ul>
+<li><strong>Cliquez sur un profil</strong> pour y passer, même pendant l'affectation. Tout ce que vous modifiez (y compris les Options avancées, dont l'en-tête indique le profil modifié) s'applique au profil sélectionné.</li>
+<li><strong>+</strong> ajoute un nouveau profil ou duplique l'actuel (jusqu'à 8).</li>
+<li><strong>Clic droit sur un profil</strong> pour : Renommer, Touche de changement, Copier les réglages vers un autre profil, Dupliquer, Générer un code pour ce profil seul, Réinitialiser et Supprimer.</li>
+</ul>
+<h3>Touches de changement</h3>
+<p>Clic droit sur un profil → <em>Touche de changement…</em>, choisissez une touche et la façon dont elle change de profil. Pendant l'affectation :</p>
+<table>
+<tr><th>Changer sur</th><th>Ce qui se passe</th></tr>
+<tr><td>Un appui</td><td>Passe à ce profil et y reste.</td></tr>
+<tr><td>Double appui</td><td>Change sur un double appui rapide (en moins de 300 ms).</td></tr>
+<tr><td>Maintien</td><td>Utilise ce profil seulement tant que la touche est maintenue ; retour au précédent au relâchement.</td></tr>
+<tr><td>Bascule</td><td>Appuyez pour changer, appuyez de nouveau pour revenir au profil d'origine.</td></tr>
+</table>
+<p>Une touche de changement sert uniquement à changer de profil : elle n'est pas transmise à vos affectations. La puce affiche sa touche, par ex. <em>Profil 4 · F4</em>.</p>
+<div class="tip"><strong>Exemple :</strong> Profil 1 à 50,0 cm/360 pour les menus. Dupliquez-le en Profil 2, réglez 100,0 cm/360 pour un défilement précis, et donnez au Profil 2 la touche de changement <kbd>F2</kbd> en <em>Maintien</em> : maintenez F2 pour la précision, relâchez pour revenir.</div>
+<h2 id="configurations">Configs, profils et la carte</h2>
+<ul>
+<li>Une <strong>config</strong> est tout ce que vous réglez : boutons, sticks, courbes, ce que lit la carte, et ses
+      profils. C'est un fichier sur ce PC (page Configs) qu'on peut enregistrer sur la carte.</li>
+<li>Les <strong>profils</strong> sont des variantes d'une même config entre lesquelles vous basculez en jouant (Normal
+      / Sniper / Conduite…), avec une touche ou une combinaison de manette. Ce sont les pastilles en bas de la page
+      Mappage.</li>
+<li>La <strong>carte</strong> garde jusqu'à 15 configs. L'une est celle <strong>par défaut</strong> (★) : la carte la lance au démarrage ou quand on la branche, il y en a donc toujours une. Sans config par défaut, elle lance celle intégrée (ZQSD + souris).</li>
+</ul>
+<p>Page Configs : <strong>Nouvelle</strong> part du mappage par défaut ; <strong>Ouvrir…</strong> ouvre un fichier
+.json ; <strong>Enregistrer</strong> / <strong>Enregistrer sous…</strong> l'écrivent (Enregistrer sous sert aussi à
+exporter une copie) ; <strong>Dupliquer</strong> enregistre une copie sous un nouveau nom et continue sur la copie. La
+liste montre les configs de votre dossier Genius Mapper : double-cliquez pour ouvrir, <em>Renommer…</em>,
+<em>Supprimer</em>. <strong>Enregistrer sur la carte par défaut</strong> met la config en cours sur la carte (dans
+l'emplacement qui porte déjà son nom, sinon le premier libre) et lui donne l'étoile.</p>
+<h2 id="storage">Stockage de la carte et sauvegardes</h2>
+<p>Chaque emplacement de la carte, avec son nom et sa date ; ★ marque celui par défaut.</p>
+<table>
+<tr><td><strong>Enregistrer la config ici</strong></td><td>Dans l'emplacement choisi (remplace son contenu).</td></tr>
+<tr><td><strong>Enregistrer dans un nouvel emplacement</strong></td><td>Dans le premier emplacement libre.</td></tr>
+<tr><td><strong>Charger dans l'application</strong></td><td>Ouvre cet emplacement pour le modifier.</td></tr>
+<tr><td><strong>Renommer… · ★ Par défaut · Supprimer</strong></td><td>Comme leur nom l'indique.</td></tr>
+</table>
+<p>Quand tous les emplacements sont pris, l'application n'en enregistre pas d'autre : supprimez-en un d'abord, et
+sauvegardez-le avant si vous voulez le garder.</p>
+<p><strong>Sauvegardes</strong> : <em>Sauvegarder l'emplacement choisi…</em> ou <em>Sauvegarder tous les
+emplacements…</em> écrit un fichier .json (dans Documents\Genius Mapper\Backups) avec les configs, leurs noms et
+celle par défaut. <em>Restaurer une sauvegarde…</em> les remet, aux mêmes numéros (en remplaçant) ou dans des
+emplacements libres, sur cette carte ou une autre. Sauvegardez avant de mettre à jour le firmware.</p>
+<p><strong>Changer de config avec un raccourci</strong> (firmware de la carte GM-0.24.0 ou plus récent) : maintenez une combinaison de touches sur un appareil branché à la carte — clavier, souris ou manette — pour passer directement à une config enregistrée pendant que vous jouez, sans PC une fois réglé. <em>Ajouter un raccourci…</em>, appuyez sur les touches (par exemple Alt + Maj + G, jusqu'à quatre entrées ensemble), et choisissez vers quelle config enregistrée elles basculent. La carte surveille la combinaison et charge cette config instantanément, en plein jeu. Choisissez des touches qu'un jeu n'utilisera pas autrement ensemble. <em>Supprimer la sélection</em> et <em>Tout effacer</em> gèrent la liste (jusqu'à huit raccourcis).</p>
+<h2 id="codes">Codes de configuration</h2>
+<p>Partagez vos réglages sous forme d'un code court de lettres et de chiffres au lieu d'un fichier.</p>
+<ul>
+<li><strong>Fichier › Générer un code de configuration…</strong> (<kbd>Ctrl</kbd>+<kbd>G</kbd>) : choisissez toute la configuration ou un seul profil, puis <em>Copier le code</em>. Les codes commencent par <code>GM1</code>.</li>
+<li><strong>Fichier › Importer un code de configuration…</strong> (<kbd>Ctrl</kbd>+<kbd>I</kbd>) : collez un code. Une configuration complète remplace tous vos profils ; un profil seul va dans le profil que vous choisissez.</li>
+<li>Les codes ne stockent que ce qui diffère des valeurs par défaut, donc un profil peu personnalisé donne un code court ; plus d'affectations et d'étapes l'allongent.</li>
+<li>Un code de configuration complète est une copie exacte : DPI de la souris, ce que la carte lit, la souris et le clavier choisis, chaque réglage, le profil actif et le nom de la configuration. Seul Envoyer la manette à un hôte reste sur place (il contient l'adresse d'un autre PC et une clé d'appairage). Si le code choisit une souris ou un clavier qui n'est pas branché sur votre carte, n'importe lequel fonctionne jusqu'à ce que vous en choisissiez un.</li>
+<li>Les espaces, tirets et minuscules sont ignorés à l'import, et un code mal saisi est rejeté au lieu d'importer quelque chose de faux. Les lettres I, L, O et U ne sont pas utilisées, pour éviter les confusions.</li>
+</ul>
+<h2 id="hotkeys">Raccourcis</h2>
+<p><strong>Outils › Raccourcis…</strong> liste chaque commande de menu avec son raccourci clavier. Cliquez sur un raccourci et appuyez sur les nouvelles touches pour le changer, le ✕ dans la case pour le retirer, <em>Par défaut</em> pour le remettre, ou <em>Tout rétablir par défaut</em>. <em>Enregistrer</em> les conserve sur ce PC.</p>
+<table>
+<tr><th>Par défaut</th><th>Commande</th></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Enregistrer</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Importer / Exporter la configuration</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>G</kbd> / <kbd>Ctrl</kbd>+<kbd>I</kbd></td><td>Générer / Importer un code de configuration</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd> / <kbd>Ctrl</kbd>+<kbd>2</kbd></td><td>Affichage › Manette › Xbox / PlayStation</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> / <kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Options avancées / Affectations supplémentaires</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Détecter les appareils / Enregistrements</td></tr>
+<tr><td><kbd>F12</kbd> / <kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>Guide d'utilisation / Quitter</td></tr>
+</table>
+<p>Deux commandes ne peuvent pas partager un raccourci, et une simple lettre ou un chiffre a besoin de <kbd>Ctrl</kbd>, <kbd>Alt</kbd> ou <kbd>Shift</kbd> (seul, il se déclencherait pendant que vous tapez un nom). Les raccourcis fonctionnent pendant l'édition ; quand l'affectation est active, l'application ignore le clavier. Le <a href="#safety">raccourci</a> de marche/arrêt de l'affectation (F1) est à part : changez-le en bas de la fenêtre principale.</p>
+<h2 id="appearance">Apparence</h2>
+<p><strong>Affichage › Thème</strong> change de thème en un clic. <strong>Affichage › Apparence…</strong> regroupe tout :</p>
+<table>
+<tr><th>Réglage</th><th>Choix</th></tr>
+<tr><td>Thème</td><td>Coucher de soleil néon (par défaut : les couleurs du logo de Genius Mapper), Encre, Graphite, Vert classique, Braise, Jour (clair) et Contraste élevé.</td></tr>
+<tr><td>Couleur d'accent</td><td>La couleur des sélections, des boutons actifs et des surbrillances. Celle du thème, onze préréglages (dont Rose néon, Cyan néon et Coucher de soleil) ou n'importe quelle couleur personnalisée.</td></tr>
+<tr><td>Couleur de la manette</td><td>La couleur du dessin de la manette : Carbone, Furtif, Arctique, Bleu électrique, Rouge pulsé, Pin profond, Volt, Sable, Nuit néon, ou personnalisée.</td></tr>
+<tr><td>Image de fond</td><td>N'importe quel JPG ou PNG. <em>Ajouter une image…</em> la copie dans le dossier <code>Documents\Genius Mapper\Backgrounds</code> ; chaque image qui s'y trouve apparaît en miniature. Les images remplissent toujours la fenêtre, recadrées plutôt qu'étirées. <em>Opacité</em> règle son intensité (5–100 %) ; les panneaux deviennent légèrement transparents pour qu'elle soit visible. Aussi dans <strong>Affichage › Image de fond</strong>.</td></tr>
+<tr><td>Police et taille du texte</td><td>N'importe quelle police installée sur votre PC, ou celle du système ; taille du texte de 11 à 18 px.</td></tr>
+</table>
+<p>Les changements s'appliquent instantanément et sont mémorisés. <em>Rétablir les valeurs par défaut</em> les annule tous.</p>
+<p><strong>Affichage › Manette › Xbox / PlayStation</strong> (<kbd>Ctrl</kbd>+<kbd>1</kbd> / <kbd>Ctrl</kbd>+<kbd>2</kbd>) choisit la manette dessinée dans la fenêtre principale et les noms de ses boutons : LB/RB/LT/RT, Back/Start et A/B/X/Y, ou L1/R1/L2/R2, Share/Options et ✕ ○ □ △. Sur la carte, les boutons de manette dans les listes utilisent les mêmes noms. Ce n'est que l'affichage dans l'application : ce que la carte est pour le PC ou la console se règle dans Carte… › Sortie.</p>
+<h2 id="language">Langue</h2>
+<p><strong>Outils › Langue</strong> fait passer l'application entre English, Français, Español et العربية. La première fois, Genius Mapper utilise la langue de Windows si c'est l'une d'elles, sinon l'anglais.</p>
+<ul>
+<li>La nouvelle langue est utilisée après un redémarrage : choisissez <em>Redémarrer maintenant</em> (on vous propose d'abord d'enregistrer si quelque chose a changé) ou <em>Plus tard</em>.</li>
+<li>Tout suit : menus, fenêtres, messages, les listes de la carte, et ce guide (Aide › Guide d'utilisation et les boutons <strong>?</strong> l'ouvrent dans la même langue). En arabe, les fenêtres sont disposées de droite à gauche.</li>
+<li>Les noms des touches (<kbd>Space</kbd>, <kbd>Ctrl</kbd>), les boutons de manette (A, LB, RT) et les noms des appareils restent tels quels, puisqu'ils sont imprimés sur les touches, les boutons et les boîtes.</li>
+<li>Les configurations, codes de configuration et enregistrements ne dépendent pas de la langue : une configuration faite en français se charge à l'identique en espagnol.</li>
+</ul>
+<h2 id="advanced">Options avancées</h2>
+<p>Ouvrez-les avec le bouton <em>Options avancées</em> ou <strong>Outils › Options avancées</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>). C'est une fenêtre séparée que vous pouvez garder ouverte pendant l'affectation ; les changements s'appliquent instantanément.</p>
+<table>
+<tr><th>Onglet</th><th>Contenu</th></tr>
+<tr><td>Manette</td><td>(Entrée manette) zones mortes, courbe, vitesse et inversion par stick, ADS, gâchettes, inversion des sticks. Voir <a href="#controller-sticks">Sticks et gâchettes</a>.</td></tr>
+<tr><td>Stick droit</td><td>Courbe, sensibilité, lissage et <a href="#stick-output">sortie du stick</a> ; réglages ADS pour quand LT est maintenu ; comportement analogique.</td></tr>
+<tr><td>Stick gauche</td><td><a href="#stick-output">Sortie du stick</a> pour le stick ZQSD (Normal, et ADS tant que LT est maintenu) ; comportement analogique.</td></tr>
+<tr><td>Comportements</td><td>Chaque affectation avec son nom, Quand, Faire et ses durées.</td></tr>
+<tr><td>Étapes de boutons</td><td>Appuis de boutons, poussées de stick et attentes qui s'exécutent quand un bouton est pressé.</td></tr>
+<tr><td>Lecture continue</td><td>Des séquences qui se répètent sans arrêt : toujours, seulement hors ADS, ou seulement en ADS.</td></tr>
+<tr><td>Général</td><td>Taux d'interrogation et durée d'appui de la molette.</td></tr>
+</table>
+<h2 id="right-stick">Stick droit : courbe et sensibilité</h2>
+<ul>
+<li>La <strong>sensibilité</strong> est en <strong>cm/360</strong> : combien de centimètres vous déplacez la souris pour un tour complet dans l'application. <strong>Plus la valeur est basse, plus c'est rapide</strong> ; la valeur par défaut est 50,0. Cliquez ou maintenez − et +, ou tapez une valeur. Décochez <em>Même X et Y</em> pour des valeurs horizontale et verticale séparées.</li>
+<li>Le cm/360 est exact quand trois choses sont réglées : le <strong>DPI de votre souris</strong> (fenêtre principale), la sensibilité, et la <strong>vitesse de rotation du jeu</strong> : la vitesse à laquelle l'application tourne avec le stick poussé à fond (section Mouvement, 180°/s par défaut). Chaque application est différente, alors mesurez-la une fois par profil avec <strong>Calibrer…</strong> : après un compte à rebours de 5 secondes, le stick droit est poussé à fond vers la droite pendant quelques secondes ; comptez les tours complets, saisissez le nombre, et la vitesse de rotation est remplie.</li>
+<li>Sous la sensibilité, vous voyez la vitesse de souris qui donne une poussée maximale. Bouger plus vite ne fait pas tourner plus vite, donc pour les mouvements rapides baissez la valeur cm/360.</li>
+<li><strong>Lissage</strong> : supprime les tremblements (petites oscillations indésirables) du stick. Voir <a href="#smoothing">Le lissage en détail</a> ci-dessous pour les choix, des exemples et le rôle de chaque curseur.</li>
+<li><strong>Maintenir pendant les pauses</strong> (40 ms par défaut) : le stick reste stable entre les rapports de la souris et ne commence à revenir au centre qu'après que la souris est restée immobile aussi longtemps. Augmentez-le si le stick plonge vers le centre alors que vous bougez encore ; baissez-le s'il semble traîner après l'arrêt.</li>
+<li><strong>Retour au centre</strong> (60 ms par défaut) : le temps que met le stick à revenir doucement une fois la souris au repos.</li>
+<li><strong>Sortie max</strong> : la course maximale du stick. Baissez-la si les applications vont trop vite à fond.</li>
+<li>Pendant l'affectation, la ligne <em>Stick droit en direct</em> sous ces réglages montre les valeurs x / y exactes envoyées (de -1 à +1).</li>
+<li><strong>Courbe</strong> : faites glisser les deux poignées rondes. L'horizontale est la force de la poussée, la verticale la course réelle du stick. Sous la diagonale en pointillés, les petits mouvements sont plus lents et plus précis ; <em>Précision (départ lent)</em> est un bon préréglage pour les menus et le défilement vidéo. Un point orange montre votre entrée en direct pendant l'affectation.</li>
+</ul>
+<h3 id="smoothing">Le lissage en détail</h3>
+<p>Votre main ne bouge jamais la souris de façon parfaitement régulière, et la souris rapporte par petits pas, donc le signal brut du stick oscille un peu. Le lissage calme cette oscillation. Le revers : tout lissage fait aussi réagir le stick un peu plus tard. Les trois filtres gèrent ce compromis différemment. Normal et ADS ont chacun leur propre réglage, vous pouvez donc par exemple garder Normal vif et rendre l'ADS très stable.</p>
+<p><strong>Lissage</strong> (liste déroulante) choisit un réglage tout prêt. <strong>Filtre</strong> et les curseurs en dessous montrent ce qu'est ce choix ; déplacez un curseur et la liste passe à <em>Personnalisé</em>. Sous les curseurs, la ligne <strong>Effet</strong> mesure le réglage actuel pour vous :</p>
+<ul>
+<li><em>suit un mouvement brusque en ≈ N ms</em> : si vous passez soudain la souris à une nouvelle vitesse, le temps que met le stick à faire 90 % du chemin. Plus bas = plus réactif.</li>
+<li><em>garde ≈ N % du tremblement de la main</em> : la part de la petite oscillation ajoutée par une main (un tremblement de 10 Hz plus le bruit d'un rapport à l'autre) qui atteint encore le stick. Plus bas = plus stable.</li>
+</ul>
+<p>Un bon réglage a les deux nombres bas. Ils s'opposent, c'est pourquoi il existe des filtres plus malins qu'une simple moyenne. Le tremblement de la main est une oscillation lente (environ 10 fois par seconde), donc les réglages légers ne font que l'atténuer ; pour un effet bien sensible, utilisez <em>Stable</em> ou plus fort, ou un réglage <em>Adaptatif · stable</em>.</p>
+<h4>Choix tout prêts</h4>
+<table>
+<tr><th>Choix</th><th>Filtre</th><th>Effet (délai · tremblement gardé)</th><th>Quand l'utiliser</th></tr>
+<tr><td><strong>Désactivé (brut)</strong></td><td>Exponentiel</td><td>aucun</td><td>Aucun lissage. Pour tester, ou avec une souris haut de gamme très propre.</td></tr>
+<tr><td><strong>Léger</strong></td><td>Exponentiel</td><td>≈ 50 ms · 51 %</td><td>Une touche de stabilité, presque sans délai. Subtil.</td></tr>
+<tr><td><strong>Équilibré</strong></td><td>Exponentiel</td><td>≈ 100 ms · 29 %</td><td>Le réglage par défaut. Un bon point de départ polyvalent.</td></tr>
+<tr><td><strong>Stable</strong></td><td>Exponentiel</td><td>≈ 210 ms · 15 %</td><td>Stick calme pour des mouvements lents et réfléchis ; vous sentirez le délai dans les rotations rapides.</td></tr>
+<tr><td><strong>Fort</strong></td><td>Exponentiel</td><td>≈ 520 ms · 6 %</td><td>Nettement flottant : le stick glisse. Pour les panoramiques lents, une caméra cinématique, le défilement.</td></tr>
+<tr><td><strong>Très fort</strong></td><td>Exponentiel</td><td>≈ 1 s · 3 %</td><td>Extrême : le stick dérive derrière la souris. Surtout pour sentir ce que fait le lissage.</td></tr>
+<tr><td><strong>Adaptatif · réactif</strong></td><td>Adaptatif (1€)</td><td>≈ 13 ms · 39 %</td><td>Légère stabilité, sans délai sur les rotations rapides. Jeu rapide.</td></tr>
+<tr><td><strong>Adaptatif · précis</strong></td><td>Adaptatif (1€)</td><td>≈ 21 ms · 17 %</td><td>Petits ajustements stables et rotations rapides. La première chose à essayer si Équilibré semble lent.</td></tr>
+<tr><td><strong>Adaptatif · stable</strong></td><td>Adaptatif (1€)</td><td>≈ 35 ms · 6 %</td><td>Très stable en mouvement lent, encore assez vif sur les grands mouvements.</td></tr>
+<tr><td><strong>Adaptatif · très stable</strong></td><td>Adaptatif (1€)</td><td>≈ 63 ms · 2 %</td><td>Le mouvement lent est presque parfaitement immobile ; les mouvements rapides ont un rattrapage perceptible.</td></tr>
+<tr><td><strong>Kalman · rapide</strong></td><td>Kalman</td><td>≈ 80 ms · 54 %</td><td>Adoucit les bords, garde l'essentiel du mouvement de la main.</td></tr>
+<tr><td><strong>Kalman · doux</strong></td><td>Kalman</td><td>≈ 140 ms · 30 %</td><td>Mouvement doux et naturel, avec un délai modéré.</td></tr>
+<tr><td><strong>Kalman · fort</strong></td><td>Kalman</td><td>≈ 310 ms · 13 %</td><td>Mouvement lourd et glissant qui garde son élan.</td></tr>
+</table>
+<h4>Les filtres et leurs curseurs</h4>
+<table>
+<tr><th>Filtre</th><th>Fonctionnement</th><th>Curseurs</th></tr>
+<tr><td><strong>Exponentiel</strong></td>
+<td>Fait la moyenne des valeurs récentes du stick. Simple et prévisible : le même délai sur chaque mouvement, lent ou rapide.</td>
+<td><strong>Force</strong> 0–400 % : la durée de la moyenne (150 ms pour 100 %, jusqu'à 600 ms). Exemple : 30 % ≈ 45 ms, suit un mouvement brusque en environ 100 ms ; 200 % ≈ 300 ms, environ 0,7 s.</td></tr>
+<tr><td><strong>Adaptatif (1€)</strong></td>
+<td>Change son lissage selon la vitesse : fort quand vous bougez lentement, presque nul quand vous bougez vite. Les petits ajustements soigneux restent stables et les rotations rapides ne sont pas retardées.</td>
+<td><strong>Coupure au repos</strong> (Hz) : le lissage quand vous bougez lentement. Plus bas = plus stable ; les ms à côté sont le délai équivalent au repos. Exemple : 1,5 Hz ≈ 106 ms au repos.<br/>
+<strong>Réponse à la vitesse (β)</strong> : la rapidité avec laquelle le lissage s'ouvre quand vous accélérez. Plus haut = moins de délai sur les mouvements rapides. Exemple : 0,8 est calme, 2,0 est vif.</td></tr>
+<tr><td><strong>Kalman</strong></td>
+<td>Estime à la fois où se trouve le stick et où il va, puis mélange cette estimation avec ce que rapporte la souris. Comme il prédit, il lisse avec très peu de délai.</td>
+<td><strong>Réactivité</strong> 0–100 % : la rapidité avec laquelle il accepte que votre mouvement a changé. Plus haut suit plus vite (et laisse passer plus d'oscillation).<br/>
+<strong>Bruit d'entrée</strong> 0–100 % : à quel point il suppose que la souris tremble. Plus haut fait moins confiance à la souris, donc c'est plus stable mais plus lent.</td></tr>
+</table>
+<h4>Exemples</h4>
+<ul>
+<li><strong>« Le stick semble lent, mais Léger tremble trop. »</strong> Choisissez <em>Adaptatif · précis</em> : il suit un mouvement brusque environ cinq fois plus vite qu'Équilibré (≈ 21 ms contre ≈ 100 ms) et il est aussi plus stable.</li>
+<li><strong>« Je ne sens aucune différence. »</strong> Léger et les choix rapides sont volontairement subtils. Passez à <em>Fort</em> (ou Force 150 % et plus) pour sentir clairement l'effet, puis redescendez jusqu'à ce que le délai ne vous gêne plus.</li>
+<li><strong>« Les petits ajustements tremblent. »</strong> Avec Adaptatif, baissez la <em>Coupure au repos</em> (par exemple 1,5 → 1,0 Hz). Avec Exponentiel, augmentez la <em>Force</em>.</li>
+<li><strong>« Les rotations rapides semblent retardées. »</strong> Avec Adaptatif, augmentez la <em>Réponse à la vitesse</em> (par exemple 0,8 → 2,0). Avec Kalman, augmentez la <em>Réactivité</em>.</li>
+<li><strong>« Une autre sensation en maintenant LT. »</strong> Dans l'onglet ADS, choisissez un réglage plus stable (par exemple <em>Stable</em> ou <em>Adaptatif · précis</em> avec une coupure au repos plus basse) et gardez Normal vif.</li>
+<li>Regardez la ligne <em>Effet</em> pendant que vous déplacez un curseur : visez le délai le plus bas dont le chiffre de tremblement vous convient, puis essayez avec l'affectation active.</li>
+</ul>
+<p>La carte Genius Mapper USB exécute les mêmes filtres, y compris les réglages forts (micrologiciel de la carte 1.1.3 ou plus récent ; avec un micrologiciel plus ancien, seul Exponentiel fonctionne).</p>
+<h2 id="layer">ADS (LT maintenu)</h2>
+<p>ADS signifie « viser » (aim down sights) : les réglages utilisés tant que LT est maintenu. Cochez <em>Réglages ADS séparés</em> dans l'onglet <strong>ADS (LT maintenu)</strong> et le stick droit utilise sa propre courbe, sensibilité et lissage tant que LT est maintenu. Relâchez LT et il revient à Normal. Le stick sur le dessin de la manette prend un anneau orange quand l'ADS est active.</p>
+<div class="tip"><strong>Exemple :</strong> sensibilité normale pour naviguer dans un menu ; maintenez LT (clic droit par défaut) pour une ADS plus lente et précise quand vous avancez dans un film.</div>
+<h2 id="stick-output">Sortie du stick : déflexion, vitesse des touches, carré</h2>
+<p>En bas de <strong>Stick droit › Normal</strong> et <strong>ADS (LT maintenu)</strong>, et dans <strong>Stick gauche › Normal</strong> et <strong>ADS (LT maintenu)</strong>. Chaque stick a ses propres valeurs pour Normal et pour l'ADS. L'ADS du stick gauche fonctionne comme celle du stick droit : cochez <em>Réglages ADS séparés</em> et ses réglages sont utilisés tant que LT est maintenu.</p>
+<table>
+<tr><th>Réglage</th><th>Ce qu'elle fait</th></tr>
+<tr><td><strong>Déflexion initiale</strong></td><td>La plus petite poussée que reçoit le jeu. Tout mouvement commence au moins aussi loin, donc un jeu avec une grande zone morte intégrée réagit tout de suite. Augmentez-la si de petits mouvements de souris ou un appui léger ne font rien dans le jeu.</td></tr>
+<tr><td><strong>Déflexion max</strong></td><td>La course maximale du stick. Baissez-la pour imiter un stick poussé seulement en partie (par exemple marcher au lieu de courir avec WASD).</td></tr>
+<tr><td><strong>Vitesse initiale</strong> et <strong>Accélération</strong></td><td>Pour un stick actionné uniquement par des <em>touches</em> (WASD, ou des touches affectées aux directions du stick droit) : la vitesse à laquelle il s'écarte tant que la touche est maintenue. Valeurs basses : maintenez la touche plus longtemps pour atteindre le bord, et un appui bref donne un stick légèrement incliné. Vitesse initiale 100 % = poussée maximale immédiate (par défaut). La ligne sous les curseurs indique le temps qu'une touche maintenue met à atteindre le bord. Le mouvement de la souris, les sticks de manette, les gâchettes et les étapes de boutons ne sont pas concernés.</td></tr>
+<tr><td><strong>Rendre le stick carré</strong> et <strong>Taux de carré</strong></td><td>La course d'un stick est normalement un cercle : pousser en diagonale donne environ 71 % sur chaque axe. Le carré permet aux diagonales d'atteindre les coins (100 % X et 100 % Y), comme beaucoup de vraies manettes. Le taux de carré règle à quel point on se rapproche d'un carré (50 % = à mi-chemin).</td></tr>
+</table>
+<ul>
+<li>Exemples de Vitesse initiale / Accélération : 30 % / 50 % atteint le bord en ≈ 350 ms ; 50 % / 0 % en ≈ 320 ms à vitesse constante ; 20 % / 40 % en ≈ 490 ms ; 60 % / 60 % en ≈ 150 ms.</li>
+<li>Relâcher les touches recentre le stick immédiatement. Inverser (A puis D) repart du centre ; ajouter une seconde direction (W, puis W + D) continue sans repartir.</li>
+<li>Avec le <em>Comportement analogique</em> activé pour le stick gauche, sa propre rampe est utilisée à la place de la Vitesse initiale.</li>
+<li>La déflexion et le carré s'appliquent à tout ce que ce stick envoie, y compris les étapes de boutons, donc une étape qui pousse le stick à 50 % est aussi ramenée dans la plage de déflexion.</li>
+<li>La carte les exécute aussi (micrologiciel 1.1.4 ou plus récent). Un micrologiciel plus ancien indique que la configuration nécessite un micrologiciel plus récent.</li>
+</ul>
+<h2 id="sticks-only">Sticks seuls : annuler la zone morte et la courbe du jeu, stick de vol brut</h2>
+<p>En bas de l'onglet <strong>Normal</strong> et <strong>ADS (LT maintenu)</strong> de chaque stick (et dans les Favoris). Cochez <strong>Sticks seuls</strong> et indiquez comment le jeu gère son stick ; Genius Mapper envoie alors exactement la position de stick qui fait faire au jeu ce que votre souris ou vos touches ont fait. La rotation du jeu devient linéaire par rapport à la souris, sans rien perdre dans sa zone morte. Utile pour les simulateurs de vol, les jeux de conduite et les configurations d'accessibilité.</p>
+<table>
+<tr><th>Réglage</th><th>Ce qu'elle fait</th></tr>
+<tr><td><strong>Zone morte du jeu</strong></td><td>La poussée en dessous de laquelle le jeu ignore le stick. La sortie commence juste là, donc le plus petit mouvement de souris bouge déjà la caméra. Trouvez-la dans les réglages du jeu, ou testez : augmentez-la jusqu'à ce que le moindre mouvement de souris tourne la caméra, et arrêtez-vous avant que les tout petits mouvements ne sautent.</td></tr>
+<tr><td><strong>Jeu à fond à</strong></td><td>La poussée à laquelle le jeu est déjà à pleine vitesse (sa zone morte extérieure). La sortie s'arrête là, donc toute la plage de la souris est utilisable.</td></tr>
+<tr><td><strong>Courbe du jeu</strong></td><td>La courbe de réponse du jeu sous forme de puissance : Linéaire (1), Quadratique (2), Cubique (3), ou une valeur personnalisée. Genius Mapper utilise l'inverse exact (pour Quadratique, la racine carrée), donc une demi-poussée de souris donne la moitié de la vitesse de rotation du jeu.</td></tr>
+<tr><td><strong>Forme de la zone morte</strong></td><td><em>Ronde</em> pour la plupart des jeux ; <em>Par axe</em> quand le jeu a une zone morte séparée sur chaque axe (en forme de croix), courant dans les jeux de vol et de course.</td></tr>
+<tr><td><strong>Stick brut (simulateurs de vol)</strong></td><td>Stick droit seulement. La souris <em>est</em> la position du stick, comme un manche de vol : bougez la souris et le stick reste là où vous le laissez, sans maintien, retour au centre, lissage, courbe, déflexion ni carré. <em>Course de la souris, du centre au bord</em> règle la distance à parcourir avec la souris pour une poussée maximale. Chaque axe s'arrête à son bord indépendamment.</td></tr>
+<tr><td><strong>Touche de centrage</strong></td><td>Pour tout le profil (dans Stick droit › Principal). Remet un stick brut au milieu ; elle centre aussi un stick en comportement analogique. La touche garde aussi sa propre affectation.</td></tr>
+<tr><td><strong>La souris déplace le stick gauche</strong></td><td>Pour tout le profil. Inverse les sticks à la fin, donc la souris (avec tous les réglages du stick droit) dirige le stick gauche et le stick gauche des touches passe à droite. Beaucoup de simulateurs de vol mettent le tangage et le roulis sur le stick gauche.</td></tr>
+</table>
+<ul>
+<li>La ligne sous les réglages montre le résultat, par exemple « Demi-poussée dans le jeu = stick à 77 % ».</li>
+<li>La formule : <code>stick = game deadzone + (game full at − game deadzone) × intended<sup>1 / curve</sup></code>. Elle est calculée exactement à chaque cycle (sans arrondi de table). Les poussées sous 0,2 % comptent comme centrées, pour qu'une souris au repos ne reste pas au bord de la zone morte.</li>
+<li>Ordre : déflexion, puis Sticks seuls, puis carré. Un stick brut ne reçoit que la partie Sticks seuls.</li>
+<li>Quitter un stick brut (relâcher LT quand l'ADS est en brut, par exemple) le recentre.</li>
+<li>La carte exécute tout cela aussi (micrologiciel 1.3.0 ou plus récent, format de configuration 5, utilisé seulement quand l'un de ces réglages est actif).</li>
+</ul>
+<h2 id="analog">Comportement analogique</h2>
+<p>Clic droit sur un stick → <em>Activer le comportement analogique</em>, ou utilisez les onglets Comportement analogique.</p>
+<table>
+<tr><th>Réglage</th><th>Stick droit (souris)</th><th>Stick gauche (WASD)</th></tr>
+<tr><td>Désactivé</td><td>Le stick suit la <em>vitesse</em> de la souris et se recentre dès que la souris s'arrête.</td>
+<td>Les touches donnent une poussée maximale instantanée.</td></tr>
+<tr><td>Activé</td><td>Le mouvement de la souris <em>déplace</em> le stick et il reste là, comme si vous teniez un vrai stick.</td>
+<td>Le stick monte progressivement tant qu'une touche est maintenue et revient doucement au relâchement.</td></tr>
+<tr><td>Force</td><td>À quel point le mouvement de la souris pousse le stick.</td><td>La vitesse de la montée.</td></tr>
+<tr><td>Vitesse de retour au centre</td><td colspan="2">La vitesse à laquelle il revient. 0 % = il reste là où vous l'avez laissé.</td></tr>
+<tr><td>Zone morte</td><td colspan="2">Les poussées plus petites sont ignorées.</td></tr>
+<tr><td>Sortie max</td><td colspan="2">La course maximale du stick.</td></tr>
+</table>
+<p>Chaque valeur peut être réglée avec son curseur ou tapée dans la case (0–100 %).</p>
+<h2 id="favorites">Favoris</h2>
+<p>Les réglages que vous changez le plus, dans une petite fenêtre.</p>
+<ol>
+<li>Cliquez sur <strong>★ Favoris</strong> (sous Options avancées dans la fenêtre principale). En haut, <em>Votre configuration</em> : les sept réglages qui décident du ressenti de la visée, hanche et ADS côte à côte. Souris → stick : vitesse de rotation, vitesse de visée (cm/360), plein dans le jeu à, courbe du jeu, zone morte du jeu, lissage, ADS séparé, et une vérification du DPI de la souris. Stick de la manette : ADS séparé, vitesse, zone morte, courbe, bord extérieur, anti-zone morte, inverser X / Y.</li>
+<li>En dessous, <em>Autres favoris</em> : seulement ce que vous avez coché, groupé par stick, Normal et ADS.</li>
+</ol>
+<ul>
+<li>Les Favoris et les Options avancées modifient les mêmes réglages : un changement dans l'un apparaît dans l'autre et s'applique aussitôt, même pendant l'affectation. Utilisez Fichier › Enregistrer pour le conserver.</li>
+<li>Un groupe ADS indique <em>Non utilisé</em> tant que Réglages ADS séparés n'est pas coché pour ce stick.</li>
+<li>Votre choix de favoris est conservé sur ce PC (il ne fait pas partie des fichiers ni des codes de configuration).</li>
+</ul>
+<h2 id="assistant">Assistant</h2>
+<p>Décrivez un problème avec vos mots et recevez des suggestions pour vos réglages actuels. Ouvrez-le avec <strong>Demander à l'assistant</strong> (sous Favoris dans la fenêtre principale) ou <strong>Studio › Assistant…</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd>).</p>
+<ol>
+<li>Tapez ce qui ne va pas, par exemple <em>« ma visée accélère quand je bouge horizontalement »</em>, <em>« il y a du retard »</em> ou <em>« la caméra continue de tourner quand je m'arrête »</em>, puis appuyez sur <strong>Demander</strong>. Ou cliquez sur un des problèmes courants qu'il propose.</li>
+<li>Il explique les causes habituelles, puis vérifie votre profil actif : la courbe du stick droit, le lissage, les cm/360, les temps de maintien et de retour, les réglages des sticks de la manette, etc. Chaque point trouvé indique où se trouve le réglage ; <strong>Me montrer</strong> ouvre les Options avancées au bon endroit.</li>
+<li><strong>Appliquer</strong> fait le changement proposé tout de suite, comme si vous le changiez à la main (en direct sur le PC ou la carte). Essayez-le dans le jeu ; <strong>Annuler</strong> remet l'ancienne valeur.</li>
+</ol>
+<ul>
+<li>Il fonctionne hors ligne et dans toutes les langues de l'application. Il connaît les problèmes courants : accélérations, trop rapide ou trop lent, visée qui tremble, retard, dérive, saccades, petits mouvements ignorés, horizontal ou vertical, touches de déplacement lentes, jeu qui ne réagit pas, carte introuvable et enregistrement.</li>
+<li>Les changements appliqués sont des modifications comme les autres : utilisez Fichier › Enregistrer pour les garder.</li>
+<li>Certaines causes sont dans le jeu lui-même (sa courbe de réponse, l'accélération de la visée ou le boost de rotation) ; l'assistant indique quoi y chercher.</li>
+</ul>
+<h2 id="behaviors">Comportements</h2>
+<p>Chaque affectation a un <strong>nom</strong> facultatif (par ex. « Passer l'intro »), un <strong>Quand</strong> et un <strong>Faire</strong>. Réglez-les dans Avancé › Comportements, dans les <em>Options…</em> du clic droit d'un bouton, ou dans les <em>Options…</em> d'une affectation supplémentaire. Les noms s'affichent sur les étiquettes de la manette.</p>
+<table>
+<tr><th>Quand</th><th>Signification</th></tr>
+<tr><td>Appuyer</td><td>Se déclenche à chaque appui.</td></tr>
+<tr><td>Double appui</td><td>Se déclenche seulement au 2e appui dans la fenêtre de double appui (300 ms par défaut).</td></tr>
+<tr><td>Maintien (appui long)</td><td>Se déclenche une fois que la touche a été maintenue pendant la durée de maintien (400 ms par défaut). Un appui bref ne fait rien.</td></tr>
+<tr><td>Bascule</td><td>Le premier appui l'active, le suivant le désactive.</td></tr>
+</table>
+<table>
+<tr><th>Faire</th><th>Signification</th></tr>
+<tr><td>Normal</td><td>Le bouton est maintenu tant que l'affectation est active : aussi longtemps que votre touche, ou tant que la bascule est activée.</td></tr>
+<tr><td>Maintenir un temps</td><td>Le bouton reste enfoncé pendant la durée de maintien (par ex. 500 ms), même après un appui bref.</td></tr>
+<tr><td>Double tape</td><td>Le bouton est pressé deux fois (durée et intervalle réglables).</td></tr>
+</table>
+<h3>Exemples</h3>
+<ul>
+<li><kbd>G</kbd> → X, <em>Appuyer</em> + <em>Maintenir un temps</em> 500 ms : appuyez sur G, X est maintenu une demi-seconde.</li>
+<li><kbd>G</kbd> → X, <em>Appuyer</em> + <em>Double tape</em> : appuyez une fois sur G, X est pressé deux fois.</li>
+<li><kbd>G</kbd> → X, <em>Double appui</em> + <em>Normal</em> : seul un double appui rapide sur G actionne X.</li>
+<li><kbd>G</kbd> → X, <em>Maintien</em> 400 ms + <em>Normal</em> : maintenez G et X s'enfonce après 400 ms.</li>
+<li><kbd>G</kbd> → X, <em>Bascule</em> + <em>Normal</em> : appuyez une fois sur G et X reste maintenu jusqu'au prochain appui sur G.</li>
+<li><kbd>G</kbd> → LB + RB : une touche, les deux boutons d'épaule.</li>
+</ul>
+<p>Les durées peuvent être réglées au curseur ou tapées (millisecondes). Les fichiers des versions précédentes qui utilisaient « Bascule » sous Faire sont convertis automatiquement en Bascule sous Quand.</p>
+<h3 id="variance">Variance (tests)</h3>
+<p>En haut d'Avancé › Comportements, <strong>Variance des attentes</strong> et <strong>Variance d'angle</strong> rendent chaque exécution un peu différente, pour les longs tests automatiques. À chaque exécution, les valeurs sont de nouveau tirées au hasard :</p>
+<ul>
+<li><strong>Variance des attentes</strong> (pourcentage) : chaque durée est allongée ou raccourcie d'au plus cette proportion. 20 % sur une attente de 150 ms la fait durer entre 120 et 180 ms. Elle couvre les attentes, les appuis, les trajets et les durées de maintien, de tape et d'écart des comportements.</li>
+<li><strong>Variance d'angle</strong> (degrés) : chaque poussée de stick est tournée d'au plus ce nombre de degrés dans un sens ou dans l'autre. 2,5° sur une poussée à 180° la place entre 177,5° et 182,5° (un trajet entier tourne d'un bloc).</li>
+</ul>
+<p>Elle s'applique aux comportements, étapes de bouton et lectures continues du profil, dans l'app et sur la carte. 0 = exact, comme avant.</p>
+<p>Chaque mappage (sur sa ligne ici), les étapes de chaque bouton et chaque lecture continue ont leur propre case <strong>Variance</strong> : décochez-la pour garder celui-ci exact pendant que le reste varie.</p>
+<h2 id="steps">Étapes de boutons</h2>
+<p>N'importe quel bouton peut exécuter une liste d'étapes quand il est pressé. Choisissez le bouton dans Avancé › Étapes de boutons (ou clic droit dessus → <em>Options…</em>), choisissez comment il s'exécute, puis cliquez sur les types d'étapes pour les ajouter et modifier leurs valeurs.</p>
+<div class="figure">
+<svg aria-label="Boussole des angles" height="180" role="img" viewbox="0 0 180 180" width="180">
+<circle cx="90" cy="90" fill="#1c1f24" r="64" stroke="#363c45" stroke-width="2"></circle>
+<line stroke="#7aa2ff" stroke-width="3" x1="90" x2="90" y1="90" y2="140"></line>
+<circle cx="90" cy="140" fill="#7aa2ff" r="6"></circle>
+<circle cx="90" cy="90" fill="#8c939d" r="4"></circle>
+<g fill="#e7e9ec" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle">
+<text x="90" y="18">0° up</text>
+<text x="158" y="94">90°</text>
+<text x="90" y="174">180° down</text>
+<text x="20" y="94">270°</text>
+</g>
+</svg>
+<div>
+<table>
+<tr><th>Étape</th><th>Valeurs</th></tr>
+<tr><td>Appuyer sur des boutons</td><td>Un ou plusieurs boutons ou gâchettes pressés ensemble pendant un temps (80 ms par défaut). L'étape suivante commence après l'appui.</td></tr>
+<tr><td>Poussée de stick</td><td>Quel stick, angle 0–360° (0 haut, 90 droite, 180 bas, 270 gauche), force 0–100 % par pas de 0,1 (0 rien, 100 poussée maximale). <strong>Mode</strong> : <em>Absolu</em> (par défaut) force le stick exactement à cette position, quoi que fassent la souris ou le stick, jusqu'à la prochaine étape de stick ou la fin ; <em>Relatif</em> ajoute la poussée à ce que fait déjà le stick (les poussées relatives s'additionnent). Les deux s'arrêtent dès que vous relâchez le bouton, avec <em>Un appui</em> aussi (ses appuis de bouton se terminent quand même), sauf si <em>Relâcher arrête les poussées du stick</em> est décoché pour ce bouton. Pointez l'angle sur le cercle (glissez dedans ; Maj aimante à 15°) ou tapez-le.</td></tr>
+<tr><td>Attendre</td><td>Millisecondes avant l'étape suivante.</td></tr>
+</table>
+</div>
+</div>
+<table>
+<tr><th>Exécution</th><th>Signification</th></tr>
+<tr><td>Un appui</td><td>S'exécute une fois à chaque appui sur le bouton.</td></tr>
+<tr><td>Tant que maintenu</td><td>Se répète tant que le bouton est maintenu et s'arrête dès qu'il est relâché.</td></tr>
+<tr><td>Bascule</td><td>Un appui lance la répétition, le suivant l'arrête.</td></tr>
+</table>
+<p>Les appuis s'ajoutent à vos boutons normaux, et les poussées de stick à votre mouvement souris / WASD. Utilisez ↑ ↓ pour réordonner et ✕ pour supprimer.</p>
+<div class="tip"><strong>Exemples :</strong> RT, Tant que maintenu : <em>Poussée de stick</em> stick droit 180° à 7 %, puis <em>Attendre</em> 300 ms, pour une légère poussée vers le bas tant que RT est maintenu. Ou Y, Un appui : <em>Appuyer</em> A, <em>Attendre</em> 200 ms, <em>Appuyer</em> A, pour valider un menu deux fois avec un seul bouton.</div>
+<h2 id="continuous">Lecture continue</h2>
+<p>Une lecture continue est une liste d'étapes qui <strong>se répète sans arrêt</strong> tant que l'affectation tourne, sans avoir besoin d'aucune touche. Ajoutez-en une avec <em>+ Ajouter une lecture continue</em> dans Affectations supplémentaires ou dans Avancé › Lecture continue.</p>
+<ul>
+<li><strong>Étapes</strong> : les mêmes que les étapes de bouton : appuyer sur des boutons, attendre, poussée de stick, maintenir, relâcher. Après la dernière étape, elle recommence au début. La carte indique la durée d'une boucle.</li>
+<li><strong>Joue pendant</strong> : <em>Toujours</em>, <em>Seulement hors ADS</em> ou <em>Seulement en ADS</em> (tant que LT est maintenu). L'ADS existe quand <em>Réglages ADS séparés</em> est activé dans Stick droit › ADS ; sinon une séquence « seulement en ADS » ne jouera pas.</li>
+<li><strong>Activé</strong> l'active ou le désactive. Chaque profil a ses propres lectures continues, donc changer de profil est une autre façon d'en démarrer ou d'en arrêter une. Le raccourci la met en pause comme tout le reste.</li>
+<li>Donnez un nom à chacune pour les distinguer.</li>
+</ul>
+<div class="tip"><strong>Exemple :</strong> <em>Appuyer</em> B + X 80 ms, <em>Attendre</em> 300 ms, <em>Appuyer</em> X 80 ms, <em>Attendre</em> 200 ms. Cela se répète toutes les 660 ms tant que l'affectation tourne.</div>
+<h2 id="recordings">Enregistrements</h2>
+<p>La page <strong>Enregistrements</strong> enregistre ce que vous faites sur la carte et le garde comme un enregistrement modifiable ; n'importe quel bouton peut ensuite le jouer.</p>
+<ol>
+<li>Choisissez le <strong>bouton d'enregistrement</strong> (n'importe quel bouton de manette : A, RT…). La config part vers la carte pendant que vous modifiez ; enregistrez-la sur la carte pour la garder.</li>
+<li><strong>Maintenez</strong> ce bouton pour enregistrer et jouez normalement : appuis de boutons, durée des attentes, mouvements de stick et leurs angles. <strong>Relâchez</strong> pour arrêter. Le bouton d'enregistrement n'arrive jamais au jeu (sauf si vous le cochez) et n'est jamais enregistré.</li>
+<li>L'enregistrement apparaît tout seul dans la liste (Recordings dans votre dossier Documents). Choisissez-le pour voir ses étapes et modifier n'importe quelle valeur : durées d'appui, attentes, angles (sur le cercle ou tapés), forces.</li>
+<li>Pour le jouer, mappez un bouton dessus : cliquez sur la sortie du mappage et choisissez-le sous <em>Enregistrements</em>. Sur le mappage (Avancé › Comportements, ou ses <em>Options…</em>), choisissez comment il joue : <em>Jouer une fois</em> (jusqu'au bout, même si vous relâchez), <em>Jouer tant que maintenu</em> (s'arrête et revient au début dès que vous relâchez), <em>Boucle tant que maintenu</em> ou <em>Bascule</em>. Avec <em>Ajouter à mes mouvements de stick</em> (activé par défaut), ses mouvements de stick s'ajoutent aux vôtres, donc tous vos boutons et sticks continuent de fonctionner pendant qu'il joue ; désactivé, il prend le contrôle des sticks.</li>
+</ol>
+<ul>
+<li><strong>Les mouvements de stick deviennent</strong> : des poussées de stick modifiables une par une (<em>Détail du stick</em> : fin, normal, grossier), ou un mouvement de stick exact par stick.</li>
+<li><strong>Enregistrement le plus long</strong> : l'enregistrement s'arrête seul après cette durée ; relâchez et appuyez à nouveau pour un nouveau.</li>
+<li>Les modifications d'un enregistrement atteignent tous les boutons qui le jouent (envoyez la config à la carte pour les garder).</li>
+</ul>
+<h2 id="polling">Taux d'interrogation</h2>
+<p>Avancé › Général › <strong>Taux d'interrogation</strong> règle la fréquence de mise à jour de la manette virtuelle : 125, 250, 500 ou 1000 (par défaut) fois par seconde, commun à tous les profils. 1000 Hz réagit le plus vite ; si Genius Mapper utilise trop de processeur sur votre PC, baissez-le à 500 ou 250. Windows transmet le mouvement de la souris aux applications en arrière-plan environ 125 fois par seconde, donc les taux plus élevés profitent surtout aux boutons.</p>
+<h2 id="hybrid">Manette + souris</h2>
+<p><strong>Manette</strong> (rangée du haut, <em>La carte lit</em>) : la manette branchée sur la carte seule, remappée : boutons, sticks, gâchettes, comportements, étapes de boutons, jeu continu, forme du stick. Une souris ou un clavier sur la carte ne fait rien dans ce mode ; leurs mappages restent dans la configuration pour <em>Souris et manette</em>. Sur la page pour téléphone, c'est <em>Manette seule</em>.</p>
+<p>Moitié manette, moitié souris : tenez la manette dans la main gauche pour le stick gauche, LT/LB et la croix, et visez avec la souris dans la main droite. Les jeux voient une seule manette (Xbox 360 ou DS4). Utile quand le pouce droit ne peut pas ou ne doit pas faire le travail, ou pour viser à la souris dans un jeu qui n'accepte qu'une manette.</p>
+<ol>
+<li>Cliquez sur <strong>Manette + souris</strong> en haut. Choisissez la <strong>Manette</strong> et la <strong>Souris</strong> (et son DPI) sur la même ligne.</li>
+<li>Appuyez sur Démarrer. La souris déplace le stick droit ; la manette fonctionne comme d'habitude.</li>
+</ol>
+<table>
+<tr><th>Partie</th><th>Fait</th></tr>
+<tr><td>Manette</td><td>Chaque bouton, le stick gauche et les gâchettes, transmis tels quels. Réaffectez-en n'importe lequel comme en mode <a href="#controller-remap">Manette</a>. Les zones mortes et les réglages des gâchettes sont dans Options avancées › Manette.</td></tr>
+<tr><td>Mouvement de la souris</td><td>Le stick droit, avec les mêmes réglages qu'en souris et clavier : sensibilité (cm/360), courbe, lissage, ADS, sortie du stick (Options avancées › Stick droit, ou cliquez sur le stick droit). La ADS s'active aussi quand vous tirez la LT de la manette.</td></tr>
+<tr><td>Boutons de souris et molette</td><td>N'importe quel bouton, avec comportements et étapes de boutons. Par défaut : clic gauche RT, clic droit LT, clic du milieu clic du stick droit, précédent B, suivant A, molette haut Y, molette bas X. Cliquez sur un bouton du dessin, puis cliquez ou faites défiler dans le cadre pour le changer.</td></tr>
+<tr><td>Stick droit de la manette</td><td>Fonctionne toujours et s'ajoute à la souris, sauf si vous décochez <em>le stick droit de la manette fonctionne aussi</em> (clic droit sur le stick droit, ou Options avancées › Stick droit › Principal), pour qu'il ne puisse pas être bousculé par accident.</td></tr>
+<tr><td>Désactiver des parties</td><td>Clic droit sur le stick gauche pour <em>Le stick gauche de la manette fonctionne</em>, sur LT / RT pour <em>L2 de la manette fonctionne</em>…, sur le stick droit pour <em>La souris déplace le stick droit</em>. <em>Effacer</em> sur l'un d'eux le laisse complètement vide (voir <a href="#right-click">Menu du clic droit</a>).</td></tr>
+</table>
+<p>Chaque profil garde ses propres affectations Manette + souris, séparées de ses affectations Manette et Souris et clavier, donc changer de mode ne les mélange jamais.</p>
+<p><strong>Sur la carte</strong> (Genius Mapper USB, micrologiciel 1.2.0) : choisissez <em>Manette + souris</em> dans la liste à côté de l'état de la carte, et branchez une manette filaire et une souris sur le hub de la carte. La carte lit les manettes au protocole Xbox 360 (la plupart des GameSir, Flydigi, 8BitDo… en mode X-input), Xbox One / Series, DualShock 4, DualSense et d'autres manettes USB. Affectez les boutons en les pressant sur la manette. Les combos de manette (pause, changement de profil) fonctionnent aussi sur la carte, et les vibrations du jeu vont à la manette (Xbox 360, Xbox One / Series, DualShock 4, DualSense). Avec deux cartes, les vibrations nécessitent le second fil : GP4 de la carte manette vers GP5 de la carte d'entrée.</p>
+<div class="tip"><strong>Astuce :</strong> réglez la vitesse de rotation avec Calibrer (Options avancées › Stick droit) pour que le cm/360 de la souris soit exact, puis utilisez les Favoris pour la sensibilité et le lissage que vous ajustez le plus.</div>
+<h2 id="controller-sticks">Sticks et gâchettes</h2>
+<p>Options avancées › <strong>Manette</strong>, ou cliquez sur un stick du dessin. La vue en direct montre votre stick en gris et ce que reçoit le jeu en couleur, même quand l'affectation est arrêtée.</p>
+<table>
+<tr><th>Réglage</th><th>Ce qu'elle fait</th></tr>
+<tr><td>Zone morte intérieure</td><td>Les poussées plus petites sont ignorées. Augmentez-la si un stick dérive tout seul.</td></tr>
+<tr><td>Zone morte extérieure</td><td>Sortie maximale un peu avant le bord, pour les sticks qui ne l'atteignent jamais tout à fait.</td></tr>
+<tr><td>Anti-zone morte</td><td>La sortie commence à cette valeur, pour sauter la zone morte propre au jeu (plus de zone morte au début d'une poussée).</td></tr>
+<tr><td>Vitesse</td><td>Multiplie la sortie (100 % = inchangée, jusqu'à 300 %). Toujours plafonnée à une poussée maximale.</td></tr>
+<tr><td>Courbe</td><td>Le même éditeur de courbe que pour la souris : départ lent pour la précision, départ rapide pour les rotations vives.</td></tr>
+<tr><td>Inverser X / Y</td><td>Inverse la direction d'un stick.</td></tr>
+<tr><td>Inverser les sticks</td><td>Le stick gauche déplace le stick droit virtuel, et inversement.</td></tr>
+<tr><td>ADS (LT maintenu)</td><td>Réglages séparés du stick droit quand LT est tirée au-delà de la moitié, par exemple plus lents pour viser à la lunette.</td></tr>
+<tr><td>Zone morte, extérieure, anti des gâchettes</td><td>Même idée pour LT et RT.</td></tr>
+<tr><td>Gâchette à seuil</td><td>0 = analogique. Sinon, la gâchette est entièrement enfoncée dès qu'elle dépasse cette course.</td></tr>
+</table>
+<p>Les zones mortes sont mesurées sur la distance de poussée, pas par axe, donc les diagonales restent fluides.</p>
+<h2 id="controller-tester">Testeur de manette</h2>
+<p>Appareils › <strong>Testeur de manette…</strong> (carte en USB). Deux manettes côte à côte : à gauche la manette branchée sur la carte telle quelle, à droite ce que reçoit la console / le PC après votre mappage. Mappez A vers B, appuyez sur A : A s'allume à gauche et B à droite. Les sticks, les gâchettes et tous les boutons s'affichent en direct. Mapper une manette demande la carte en Manette + souris ; la fenêtre propose de changer.</p>
+<p><strong>Circularité :</strong> appuyez sur <em>Tester la circularité</em> sous un stick et faites tourner le stick lentement le long de son bord deux ou trois fois. Le contour montre jusqu'où il va dans chaque direction, et l'<strong>erreur moyenne</strong> dit à quelle distance c'est d'un cercle parfait qui atteint le bord : 0 % est un cercle, environ 14,6 % un carré (les diagonales atteignent X et Y au maximum). Choisissez une <em>Cible</em> : le résultat affiche ✓ à un demi-pour cent près.</p>
+<table>
+<tr><th>Sous</th><th>Ce qu'elle fait</th></tr>
+<tr><td>Un stick d'entrée : <em>Utiliser comme portée de cette manette</em></td><td>Garde la mesure dans le profil. La carte divise le stick par elle, pour qu'une poussée complète atteigne le bord dans toutes les directions, quelle que soit la forme de la manette. <em>Oublier</em> revient au stick tel quel.</td></tr>
+<tr><td>Un stick de sortie : <em>Forme de sortie</em></td><td>L'erreur moyenne que le stick de sortie doit avoir à une poussée complète, de 0 % (un cercle) à environ 14,6 % (un carré). Testez le stick de sortie et il affiche ce nombre. Avec l'ADS activé, le stick droit a sa propre forme pendant que LT est maintenu. Aussi sur la page pour téléphone (Sticks et ADS › Manette, Avancé).</td></tr>
+</table>
+<p>Pour le résultat le plus exact, mesurez d'abord le stick d'entrée et gardez sa portée, puis réglez la forme de sortie. La forme s'applique à tout le stick de sortie, donc les étapes de stick et la souris sur ce stick la suivent aussi.</p>
+<h2 id="controller-combos">Combos de pause et de profil</h2>
+<p>Avec une manette, vous n'avez pas besoin du clavier : maintenez le premier bouton d'un combo, puis appuyez sur les autres.</p>
+<ul>
+<li><strong>Pause</strong> : <em>Guide + Back</em> par défaut. Cliquez sur la case Pause en bas pour le changer.</li>
+<li><strong>Profils</strong> : <em>Guide + croix ↑ → ↓ ←</em> passent aux profils 1–4 par défaut. Clic droit sur un profil › <em>Touche de changement et combo de manette…</em> pour en changer un ; le choix Un appui / Double appui / Maintien / Bascule s'applique aussi au combo.</li>
+<li>Le premier bouton d'un combo (Guide) n'est pas envoyé au jeu tant que vous le maintenez. Relâchez-le sans rien presser d'autre et il est envoyé comme un appui bref, donc il fonctionne encore seul.</li>
+<li>Les combos doivent faire 2 ou 3 boutons, et chacun ne peut faire qu'une seule chose.</li>
+</ul>
+<h2 id="usb">La carte GeniusMapper</h2>
+<p>Votre souris, votre clavier ou votre manette se branchent sur les ports USB de la carte. Le USB-C de la carte va à la console ou au PC, qui voit une manette normale (Xbox, DualSense) ou un clavier et une souris : voir la page Sortie. La carte fait tourner votre config toute seule, donc rien ne doit tourner sur le PC pendant que vous jouez, et la souris et le clavier n'atteignent jamais le PC.</p>
+<p>La carte a aussi le Bluetooth, le Wi-Fi et un port Ethernet (câble réseau). Ils servent à modifier depuis l'app sans câble, pour la page téléphone, pour les mises à jour du firmware et pour PlayStation Remote Play.</p>
+<h2 id="usb-modes">Appairage : maintenir View + Menu</h2>
+<p>Pour tenir les inconnus à l'écart, un téléphone ou un PC doit être appairé une fois avec la carte avant de pouvoir changer quoi que ce soit en Bluetooth, Wi-Fi ou Ethernet. L'USB est de confiance et n'a jamais besoin d'appairage.</p>
+<ol class="steps">
+<li>Ouvrez la page téléphone, ou connectez-vous depuis l'app en Bluetooth ou par le réseau. Elle indique que la carte n'est pas encore appairée.</li>
+<li>Sur la manette branchée sur la carte, maintenez <strong>View + Menu</strong> (Share + Options sur une manette PlayStation) pendant 3 secondes. Le voyant de la carte clignote en bleu : l'appairage est ouvert pendant 2 minutes.</li>
+<li>Le téléphone ou l'app s'appaire tout seul et se souvient de la carte. Vous n'aurez pas à le refaire.</li>
+</ol>
+<p><strong>Pas de manette sur la carte ?</strong> Connectez la carte à l'app en USB : Connexion › Page téléphone affiche le code d'appairage de la carte, à taper sur le téléphone. Ou sur la page téléphone, touchez <em>Use a key on the board's keyboard</em> et appuyez sur la touche F indiquée sur le clavier branché sur la carte.</p>
+<h3 id="usb-bluetooth">Modifier par Bluetooth</h3>
+<p>La carte peut être modifiée par Bluetooth pendant qu'elle fonctionne comme manette : Connexion › <em>Bluetooth</em> liste les cartes proches sous le nom <em>GeniusMapper BT</em>, avec la force du signal (la dernière utilisée est sélectionnée). Choisissez-en une et appuyez sur <em>Connecter</em> ; la première fois, <a href="#usb-modes">appairez-la</a>. La carte n'a besoin que d'alimentation, pas du câble vers le PC. Chaque nouvelle affectation est envoyée en une seule courte rafale et s'applique en quelques centièmes de seconde. La rapidité dépend de l'<em>intervalle de connexion</em> Bluetooth choisi par le PC : les cartes et l'app (Windows 11) demandent le plus court, 7,5–15 ms ; le journal de la carte montre ce que le PC a choisi. Enregistrer une configuration complète dans un emplacement envoie tout et prend un peu plus de temps.</p>
+<h2 id="usb-slots">Enregistrer sur la carte</h2>
+<p><strong>Enregistrer sur la carte</strong> (en haut à droite) met la config que vous modifiez sur la carte. La carte garde jusqu'à 15 configs et lance celle par défaut (★) à chaque démarrage. La page <strong>Stockage de la carte</strong> les liste : en charger une dans l'app, la mettre par défaut, les sauvegarder ou les supprimer. Les configs enregistrées restent après les mises à jour du firmware.</p>
+<h2 id="usb-devices">Appareils sur la carte</h2>
+<p><strong>Outils › Détecter les appareils</strong> (<kbd>Ctrl</kbd>+<kbd>D</kbd>, ou le bouton <em>Détecter les appareils</em>) vous permet de savoir quel appareil de la carte est lequel. Appuyez sur une touche, cliquez ou bougez une souris, ou appuyez sur un bouton de manette sur n'importe quel appareil branché sur la carte, et la fenêtre affiche :</p>
+<ul>
+<li><strong>C'était</strong> : l'appareil, ce que vous avez pressé (et s'il s'agissait d'une touche, de la souris ou de la manette), ce que l'appareil rapporte, son identifiant USB et son port de hub, et le nom qu'il se donne.</li>
+<li><strong>C'est un(e)</strong> Automatique / Souris / Clavier / Les deux : beaucoup de souris se déclarent aussi comme clavier (une souris Logitech, la plupart des souris de jeu : la partie supplémentaire porte les touches macro), et les récepteurs sans fil déclarent les deux. Automatique décide d'après le nom (« … Mouse » est une souris, « … Keyboard » un clavier, un récepteur les deux) ; choisissez Souris ou Clavier pour corriger un appareil listé deux fois. Les listes Souris et Clavier en haut suivent ce choix.</li>
+<li><strong>Utiliser comme ma souris / Utiliser comme mon clavier</strong> : seul cet appareil pilote la manette (comme les cases Souris / Clavier en haut). Si l'appareil choisi n'est pas branché, n'importe quel appareil fonctionne.</li>
+<li><strong>Votre nom</strong> : appelez un appareil comme vous voulez (« Souris du bureau ») ; chaque liste l'utilise.</li>
+<li><strong>Branché sur la carte</strong> : chaque appareil, avec un voyant qui clignote quand il est utilisé.</li>
+</ul>
+<p><strong>Noms</strong> : chaque appareil affiche le nom qu'il se donne (par exemple <em>Logitech G502 HERO Gaming Mouse</em>). Quand il ne dit que quelque chose de générique, comme <em>USB Receiver</em> ou <em>Gaming Mouse</em>, le nom vient de la liste publique des identifiants USB incluse avec l'application (<em>Logitech Lightspeed Receiver</em>). Un récepteur sans fil donne son propre nom, pas celui de la souris ou du clavier qui lui est appairé. Donnez à n'importe quel appareil votre propre nom dans Détecter les appareils.</p>
+<p>En <em>Souris et manette</em>, la ligne du haut montre la <strong>Manette</strong> branchée sur la carte au lieu de la case clavier. <strong>Carte…</strong> concerne la carte elle-même : connexion, sortie, les 5 emplacements enregistrés, le micrologiciel et son journal.</p>
+<h2 id="board-devices">Page Appareils</h2>
+<p>Ce qui est branché sur le hub de la carte, classé en <strong>Souris</strong>, <strong>Claviers</strong> et
+<strong>Manettes</strong>. Un récepteur clavier + souris (Logitech, Razer…) apparaît dans les deux listes.
+<em>Utiliser :</em> choisit la souris et le clavier qui pilotent la manette (<em>N'importe lequel</em> = tous). Outils :
+<strong>Détecter les appareils</strong> (appuyez sur quelque chose pour savoir de quel appareil il s'agit, le renommer,
+dire ce que c'est), <strong>Fréquences d'interrogation</strong>, <strong>Carte des appareils</strong>,
+<strong>Réinitialiser les appareils USB</strong>.</p>
+<h2 id="kbm-output">Sortie clavier + souris</h2>
+<p>Pour les jeux qui ne prennent qu'un clavier et une souris (Minecraft
+Java…) : sur la page <strong>Sortie</strong>, choisissez <strong>Clavier + souris</strong>. La carte redémarre et le PC
+voit un clavier et une souris USB normaux au lieu d'une manette. Ce que votre config fait de la manette devient des
+touches :</p>
+<ul>
+<li>Chaque bouton, gâchette et direction de stick appuie jusqu'à deux touches, boutons de souris ou crans de
+      molette (un cran se répète tant que vous maintenez, pour les barres d'objets).</li>
+<li>Un stick déplace la souris : <em>Vitesse de la souris</em> (par seconde, stick à fond), <em>Zone morte du
+      stick</em> et <em>Courbe de réponse</em> (plus haut = visée plus fine près du centre). Le <em>Point d'appui</em>
+      est la course d'un stick ou d'une gâchette avant que sa touche soit appuyée.</li>
+<li><em>Partir de</em> remplit les touches depuis une disposition : Minecraft (Java), Jeu de tir (WASD) ou rien.</li>
+<li>Un clavier ou une souris branchés sur la carte fonctionnent aussi normalement (désactivable).</li>
+</ul>
+<p>Le plus rapide : <strong>Configurer cette config pour Minecraft</strong> (page Sortie) passe la config en Manette + souris avec les touches de Minecraft et le stick droit pour regarder ; enregistrez-la ensuite sur la carte. Les touches sont enregistrées avec la config, donc chaque config peut avoir les siennes.</p>
+<h2 id="connection">Page Connexion</h2>
+<ul>
+<li><strong>USB</strong> : branchez le USB-C principal de la carte sur ce PC. La carte reste une manette et l'app se connecte à côté, vous pouvez donc modifier en jouant. <em>Port USB</em> est en Automatique ; s'il choisit le mauvais, choisissez le port de la carte dans la liste (marqué ✓).</li>
+<li><strong>Bluetooth</strong> : pas besoin de câble. La carte apparaît comme <em>GeniusMapper BT</em>. Avec <em>Se connecter en Bluetooth à l'ouverture de Genius Mapper</em>, l'app se reconnecte toute seule.</li>
+<li><strong>Wi-Fi et Ethernet</strong> : quand la carte est sur votre réseau domestique (un câble vers la box, ou votre Wi-Fi), l'app et la page téléphone la joignent par là.</li>
+<li><strong>Appairage</strong> : le Bluetooth, le Wi-Fi et l'Ethernet demandent d'appairer la carte une fois. Voir <a href="#usb-modes">Appairage</a>.</li>
+<li><strong>Page téléphone</strong> : le Wi-Fi propre de la carte, rejoindre votre réseau domestique, et le code d'appairage. Voir <a href="#phone-page">Page téléphone</a> plus bas.</li>
+<li><strong>Mises à jour du firmware…</strong> : voir <a href="#firmware">Mises à jour du firmware</a> ci-dessous.</li>
+</ul>
+<h2 id="phone-page">Page pour téléphone : les réglages depuis un téléphone, sans PC</h2>
+<p>La carte sert sa propre page de réglages pour téléphones et tablettes, pour que les joueurs console et toute personne sans PC puissent changer leur configuration depuis le canapé. Elle modifie les mêmes configs que cette app. Rien à installer.</p>
+<ol>
+<li>Branchez la carte sur la console (ou un chargeur).</li>
+<li>Sur le téléphone, ouvrez <strong>http://geniusmapper.local</strong>. Cela fonctionne quand le téléphone est sur le même réseau que la carte : un câble réseau de la carte vers votre box, ou la carte sur votre Wi-Fi.</li>
+<li>Pas de câble ni de Wi-Fi configuré ? Rejoignez le Wi-Fi de la carte <strong>GeniusMapper-XXXX</strong> (mot de passe <strong>geniusmapper</strong>, la page vous demande de le changer). La page s'ouvre toute seule.</li>
+<li>La première fois, maintenez <strong>View + Menu</strong> sur la manette branchée à la carte pendant 3 secondes. Le téléphone s'appaire tout seul et s'en souvient.</li>
+</ol>
+<p>Si <strong>geniusmapper.local</strong> ne s'ouvre pas (certains anciens téléphones Android), essayez <strong>http://geniusmapper</strong>, ou utilisez le Wi-Fi de la carte. Pour mettre la carte sur votre Wi-Fi : sur la page, <em>Tous les réglages › Wi-Fi et cette page › Rejoindre un réseau</em> (ou ici, Connexion › <em>Rejoindre un réseau…</em>). Vous pouvez couper le Wi-Fi de la carte plus tard au même endroit ; si la carte ne peut pas rejoindre votre réseau pendant une minute, son propre Wi-Fi revient tout seul pour que vous ne soyez jamais bloqué.</p>
+<table>
+<tr><th>Sur la page</th><th>Contenu</th></tr>
+<tr><td>☰ Menu (en haut à gauche)</td><td>Accueil, Visée, Sticks et ADS, Boutons et comportements, Étapes de boutons et jeu continu. Les mêmes sections sont aussi des onglets sous la barre du haut, pour passer de l'une à l'autre à tout moment.</td></tr>
+<tr><td>⚙ Réglages (en haut à droite)</td><td>Général (molette, touche pause, touches de profil), Configurations sur la carte, Sortie, Wi-Fi, Remote Play, Apparence, À propos, et ce qui n'existe que dans l'application PC.</td></tr>
+<tr><td>Enregistrer (en haut au milieu)</td><td>Apparaît dès qu'un réglage change, dans chaque section, et enregistre sur la carte.</td></tr>
+<tr><td>Accueil</td><td>Ce qui est branché sur la carte (nommé comme dans l'application : « souris Logitech », « manette DualSense »), ce que voit la console / le PC, le nom de la configuration et ses profils, et vos ★ favoris.</td></tr>
+<tr><td>Visée</td><td>DPI de la souris, vitesse de visée et courbe, lissage.</td></tr>
+<tr><td>Sticks et ADS</td><td>ADS, sticks droit et gauche, et en Avancé le mode analogique, la sortie des sticks, les filtres et la manette. Chaque groupe se déplie séparément, pour ne pas surcharger l'écran d'un téléphone.</td></tr>
+<tr><td>Boutons et comportements</td><td>Chaque bouton de la manette avec son icône (lettres Xbox ou formes PlayStation), les touches qui l'actionnent et comment : normal, double appui, maintenir pour activer, bascule, appui qui maintient, appui double. Appuyez sur la touche du clavier ou de la souris de la carte pour la choisir, ou prenez-la dans une liste.</td></tr>
+<tr><td>Étapes de bouton et jeu continu</td><td>Des étapes qui s'exécutent quand un bouton est appuyé, et des boucles qui jouent toujours, seulement hors ADS ou seulement en ADS.</td></tr>
+</table>
+<h3 id="phone-simple">Une page simple : Basique, ✎ et ?</h3>
+<ul>
+<li><strong>Basique / Avancé</strong> (en haut de chaque section) : Basique montre les réglages courants, Avancé tout.</li>
+<li><strong>?</strong> à côté du nom d'un réglage montre ce qu'il veut dire, en quelques mots. La page reste courte : les détails sont dans ce guide.</li>
+<li><strong>✎</strong> (en haut à droite d'un cadre) ouvre ses choix supplémentaires, par exemple ajouter ou retirer des profils, ou changer ce que la carte lit et envoie. Touchez-le à nouveau pour les replier.</li>
+<li>Les <strong>favoris</strong> sont repliés au départ : touchez pour ouvrir. Les favoris de manette n'apparaissent que si une manette est branchée sur la carte.</li>
+<li>Les <strong>boutons</strong> affichent des symboles (lettres Xbox ou formes PlayStation), et les directions de stick montrent ce qui les déplace : <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> et la souris avec une souris et un clavier, le stick avec une manette. <em>+ Affectation supplémentaire</em> ajoute une autre touche : choisissez-la dans la liste, ou appuyez simplement dessus sur le clavier, la souris ou la manette de la carte.</li>
+<li>Les <strong>étapes de bouton</strong> peuvent avoir un nom (« Recharger », « Tir en saut ») au lieu de Étape 1, Étape 2. Le nom est gardé dans la config, donc l'app et la page montrent la même chose.</li>
+<li>Chaque nombre a <strong>−</strong> et <strong>+</strong> (maintenir pour répéter) et une case pour taper la valeur exacte.</li>
+<li>Les changements s'appliquent tout de suite sur la carte ; <strong>Enregistrer</strong> les garde après un redémarrage.</li>
+<li>Touchez <strong>★</strong> à côté d'un réglage pour le mettre sur l'accueil : seul ce que vous marquez y apparaît. Les favoris, l'apparence et Basique / Avancé sont gardés sur la carte, donc chaque téléphone voit la même chose.</li>
+<li>La page montre toujours la configuration que la carte utilise : celle que cette application y a enregistrée, ou celle par défaut si la carte n'en a pas encore. Si elle change depuis l'application pendant que la page est ouverte, la page la charge d'elle-même (ou demande, si vous avez des changements non enregistrés sur la page). Pareil dans l'autre sens : quand cette application se connecte à la carte et que sa configuration a été modifiée sur la page, l'application l'ouvre (ou demande, si vous avez des changements non enregistrés dans l'application).</li>
+<li>Uniquement dans l'application PC : l'assistant IA, les enregistrements, les mises à jour du firmware, les fichiers de diagnostic, l'outil de taux d'interrogation, les codes et fichiers de configuration, les combinaisons de manette, les touches de la sortie clavier + souris, et le testeur de manette.</li>
+<li>Les mots de passe ne reviennent jamais : la carte garde pour elle le mot de passe Wi-Fi et la connexion PlayStation, et la page montre seulement qu'ils sont définis.</li>
+<li>Une page à la fois : l'ouvrir sur un deuxième téléphone prend la place du premier. Quand l'application PC est connectée, c'est elle qui a la carte et la page attend.</li>
+<li>Toute personne sur le point d'accès ou votre réseau domestique peut ouvrir la page : gardez le mot de passe du point d'accès secret.</li>
+<li>La page est en anglais pour l'instant.</li>
+<li>Pour couper complètement le Wi-Fi (pas de point d'accès, de réseau domestique, de page ni de Remote Play) : sur la page, <em>Wi-Fi and this page › Turn Wi-Fi off</em>, ou ici, Connexion › <em>Couper le Wi-Fi</em>. La carte redémarre une fois. Rallumez-le ici ou en Bluetooth. Un câble réseau vers la box continue de fonctionner.</li>
+</ul>
+<h2 id="firmware">Mises à jour du firmware</h2>
+<p>Connexion › <strong>Mises à jour du firmware…</strong> liste les firmwares de la carte publiés sur GitHub ou à un lien et installe n'importe lequel, plus récent ou plus ancien, directement depuis l'app.</p>
+<ul>
+<li><strong>Provenance du firmware</strong> : un <em>propriétaire/dépôt</em> GitHub (ses releases) ou un lien vers une liste de firmwares (<code>.json</code>). <em>Vérifier</em> liste les versions pour la puce de cette carte ; celle qu'elle utilise est marquée, ↑ plus récente, ↓ plus ancienne.</li>
+<li><strong>Installer cette version</strong> : l'app la télécharge, la vérifie et l'envoie par la connexion utilisée (USB, Bluetooth ou Wi-Fi). La carte la vérifie à nouveau, redémarre dessus, et revient seule au firmware précédent si le nouveau ne démarre pas correctement. Vos emplacements et réglages restent.</li>
+<li><strong>Installer depuis un fichier…</strong> : un fichier de firmware que vous avez. Les firmwares s'appellent par exemple <code>GM_0.26.8_beta</code> : <em>beta</em> sert aux tests, <em>prod</em> est la version finale. Utilisez le fichier <code>_UPDATE.bin</code> (garde vos réglages) ou <code>_app.bin</code>.</li>
+<li><strong>Flash complet par l'UART…</strong> : seulement pour une carte qui ne peut plus se mettre à jour seule. Il utilise le fichier <code>_FULL.bin</code>, qui efface la carte : ses configs, et son certificat, qu'il faut remettre.</li>
+<li>La carte n'accepte que les firmwares signés par GeniusMapper, donc un fichier modifié est refusé.</li>
+<li><em>Me prévenir quand un firmware plus récent sort</em> : vérifié à chaque connexion de la carte ; une ligne dans la barre d'état le signale.</li>
+</ul>
+<h2 id="usb-calibrate">Vitesse de rotation sur la carte</h2>
+<p>Mesurer la vitesse de rotation ouvre une version pour la carte : choisissez une <em>touche de calibrage</em> et une durée de poussée, enregistrez sur la carte, puis dans le jeu appuyez sur la touche de calibrage. La carte pousse le stick droit à fond vers la droite (la LED clignote en cyan) pendant cette durée. Comptez les tours et saisissez-les.</p>
+<h2 id="usb-led">Couleurs de la LED</h2>
+<table>
+<tr><td>Rouge, vert, bleu</td><td>Démarrage (test de la LED)</td></tr>
+<tr><td>Vert</td><td>Fonctionne comme manette (court clignotement éteint toutes les 2 s)</td></tr>
+<tr><td>Blanc</td><td>Fonctionne comme clavier + souris</td></tr>
+<tr><td>Flash blanc / magenta</td><td>Touche / souris utilisée</td></tr>
+<tr><td>Flash de la couleur du profil</td><td>Profil changé (1 vert, 2 bleu, 3 magenta, 4 jaune, 5 cyan…)</td></tr>
+<tr><td>Ambre, clignotement lent</td><td>En pause (raccourci de pause)</td></tr>
+<tr><td>Cyan, clignotement rapide</td><td>Poussée de calibrage</td></tr>
+<tr><td>Orange</td><td>Aucun clavier ni souris trouvé</td></tr>
+<tr><td>Jaune</td><td>Le PC ne lit pas la manette</td></tr>
+<tr><td>Bleu</td><td>Pas encore connectée au PC</td></tr>
+<tr><td>Rouge clignotant</td><td>PC en veille</td></tr>
+<tr><td>3 clignotements rouges au démarrage</td><td>La configuration enregistrée n'a pas pu être utilisée ; la configuration par défaut tourne</td></tr>
+<tr><td>Bleu, clignotement rapide</td><td>L'appairage est ouvert (après avoir maintenu View + Menu)</td></tr>
+<tr><td>Orange, clignotement rapide</td><td>Un clavier, une souris ou une manette vient d'être débranché</td></tr>
+<tr><td>Violet</td><td>Attend l'app (mise à jour du firmware ou réparation ; court clignotement éteint une fois l'app connectée)</td></tr>
+</table>
+<h2 id="remote-play">PlayStation Remote Play</h2>
+<p>La carte peut jouer sur une PS5 par votre réseau domestique. Elle se connecte à la PS5 comme le fait l'app PS Remote Play, donc la PS5 voit une DualSense et tous les jeux PS5 fonctionnent. Rien n'est branché sur la PS5, et votre partie ne passe jamais par Internet : seule la connexion au compte, une fois. La partie Remote Play de la carte s'appelle <strong>GMRP</strong>.</p>
+<div class="note"><strong>Avant de commencer, sur la PS5 :</strong>
+<ul>
+<li>Paramètres › Système › Lecture à distance › activez <em>Activer la lecture à distance</em>.</li>
+<li>Pour réveiller la PS5 du mode repos : Paramètres › Système › Économie d'énergie › Fonctions disponibles en mode repos › activez <em>Rester connecté à Internet</em> et <em>Activer la mise sous tension de la PS5 depuis le réseau</em>.</li>
+<li>La PS5 et la carte doivent être sur le même réseau domestique.</li>
+</ul></div>
+<p>Réglez-le une fois, depuis l'app (page Remote Play, carte branchée sur ce PC en USB) ou depuis un téléphone (page téléphone › ⚙ Réglages › Remote Play). Les deux ont les mêmes quatre étapes :</p>
+<ol class="steps">
+<li><strong>Réseau</strong> : un câble réseau du port Ethernet de la carte vers votre box est le plus stable et marche dès qu'il est branché. Ou utilisez le <em>Wi-Fi</em> : la carte a besoin du réseau 2,4 GHz (l'app remplit le réseau et le mot de passe de ce PC).</li>
+<li><strong>Se connecter à PlayStation</strong> : la page de connexion de Sony s'ouvre. Connectez-vous avec le compte avec lequel vous jouez. Vous arrivez sur une page presque vide qui dit « redirect » : copiez son adresse complète et collez-la (l'app la lit toute seule). La carte ne garde que l'identifiant de votre compte, jamais votre mot de passe.</li>
+<li><strong>Trouver votre PS5</strong> : la carte cherche les PS5 sur le réseau, allumées ou en mode repos. Pas trouvée ? Vérifiez les réglages de la PS5 ci-dessus, ou tapez son adresse (PS5 : Paramètres › Réseau › Afficher l'état de la connexion).</li>
+<li><strong>Appairer</strong> : sur la PS5, Paramètres › Système › Lecture à distance › <em>Associer un appareil</em> affiche un code à 8 chiffres. Tapez-le et appuyez sur <em>Associer</em>.</li>
+</ol>
+<p>C'est tout. Ensuite, dès que la carte est alimentée (un chargeur USB suffit), elle réveille la PS5 et se connecte toute seule. <em>Réveiller la PS5</em> le fait tout de suite.</p>
+<ul>
+<li><strong>Ce que reçoit la PS5</strong> : la manette branchée sur la carte telle quelle, ou votre mappage (souris, clavier, manette remappée).</li>
+<li><strong>Profils</strong> : chaque profil Remote Play a son propre compte PlayStation et son propre appairage, par exemple un par membre de la famille. Appairez chacun une fois.</li>
+<li>Les vibrations de la PS5 vont à la manette sur la carte.</li>
+<li>Un seul Remote Play peut tourner à la fois : fermez l'app PS Remote Play sur un téléphone ou un PC.</li>
+<li><em>Oublier l'association</em> supprime le lien avec la PS5. Il vous faudra un nouveau code pour appairer à nouveau.</li>
+<li>Ça saccade ou ça coupe ? Utilisez le câble Ethernet, ou rapprochez la box. Le journal de la carte (Diagnostics) montre chaque étape de GMRP.</li>
+</ul>
+<h2 id="studio">Studio</h2>
+<p>Le menu <strong>Studio</strong> regroupe les assistants et les outils de création : <strong>Assistant…</strong>, <strong>Assistant IA (local)…</strong>, <strong>GM Assist…</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>) et <strong>Pattern Designer…</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>). Ils s'ouvrent dans leur propre fenêtre et suivent votre thème.</p>
+<h3 id="gm-assist">GM Assist</h3>
+<p>GM Assist surveille l'image du jeu (une carte de capture, l'écran ou des captures enregistrées). Quand une chose que vous avez capturée réapparaît, une icône d'arme ou un mot, il charge le motif qui lui est lié, et votre bouton de jeu le joue. Il parle à la carte par le câble série (CH340) ; le journal de la carte dans l'app se met en pause tant que GM Assist est ouvert.</p>
+<ol>
+<li><strong>Picture</strong> : choisissez la source et appuyez sur <strong>Preview</strong>.</li>
+<li><strong>Setups</strong> : appuyez sur <strong>Add setup</strong>, puis tracez sa zone de recherche sur l'image : là où la cible apparaîtra. Indiquez quand regarder (une touche comme RMB, ou tout le temps) et le bouton de jeu.</li>
+<li><strong>Targets</strong> : tracez un cadre de capture autour de la cible et appuyez sur <strong>Capture target</strong>. Liez son .pattern avec <strong>Browse…</strong>, ou créez-en un avec <strong>Design…</strong>.</li>
+<li><strong>Essayez</strong> avec <strong>Scan now</strong>, puis appuyez sur <strong>Start assist</strong>. <strong>STOP everything</strong> ou <kbd>Esc</kbd> arrête tout de suite.</li>
+</ol>
+<ul>
+<li><strong>Active mode</strong> cache les réglages et n'affiche que Start, STOP et ce qui est armé, en grands caractères.</li>
+<li>Vos setups et vos images sont gardés dans Documents › Genius Mapper › GM Assist. Si vous venez de l'ancien GM Assist séparé : <strong>Save kit…</strong> là-bas, puis <strong>Load kit…</strong> ici.</li>
+<li>Lire des mots demande Tesseract installé sur le PC. Les images fonctionnent sans.</li>
+</ul>
+<h3 id="pattern-designer">Pattern Designer</h3>
+<p>Créez un motif : un chemin de mouvements avec un minutage, pour la souris ou un stick. GM Assist et GM Studio le jouent. Les motifs sont enregistrés dans Documents › Genius Mapper › Patterns.</p>
+<ul>
+<li><strong>Click points</strong> : cliquez chaque point dans l'ordre, sur la zone ou sur une image (<strong>Picture…</strong>), comme un motif de recul en points.</li>
+<li><strong>Minutage</strong> : une cadence de tir en RPM (600 RPM = 100 ms entre les points) ou une attente en ms. Les décimales sont gardées : 810 RPM font 74,074 ms.</li>
+<li><strong>Étapes</strong> : chaque étape peut être saisie exactement, avec des décimales. La carte reçoit des comptes et des millisecondes entiers, et les fractions restantes passent à l'étape suivante, donc le motif entier tombe juste.</li>
+<li><strong>Sticks</strong> : choisissez Left stick ou Right stick. La zone montre le cercle du stick : son bord est une poussée complète, avec l'angle tout autour (0° = haut). Chaque étape est la position où le stick est tenu ; le tableau montre son angle et sa poussée, et l'un ou l'autre peut être saisi. Le stick est relâché à la fin, sauf si vous décochez la case.</li>
+<li><strong>Save .pattern…</strong> pour GM Assist, <strong>Save .gms…</strong> pour GM Script, <strong>Save .txt…</strong> pour des lignes dx,dy,attente. <strong>Open…</strong> modifie un motif enregistré.</li>
+</ul>
+<h3 id="draw-pattern">Dessiner la forme</h3>
+<p>Pour qui ne peut pas viser précisément de petits points, par exemple avec des tremblements : dessinez la forme approximative et laissez l'app placer les points.</p>
+<ol>
+<li>Appuyez sur <strong>Draw the shape</strong> et dessinez dans la zone. Lever la main par accident continue simplement la ligne ; <strong>Undo stroke</strong> retire la dernière partie.</li>
+<li>Réglez <strong>Points</strong> (par exemple 35) et la cadence de tir (par exemple 600 RPM).</li>
+<li><strong>Steady my line</strong> lisse une ligne tremblante avant de placer les points (0 = exactement comme dessiné).</li>
+<li><strong>Spacing</strong> : <em>Random along the line</em> place chaque point quelque part dans sa propre part de la ligne, dans l'ordre ; <em>Even</em> les espace également.</li>
+<li>Appuyez sur <strong>Generate</strong>. Changez le nombre et les points sont replacés ; <strong>New random spots</strong> les replace autrement sur la même ligne. Ajustez n'importe quelle étape dans le tableau, puis enregistrez.</li>
+</ol>
+<h2 id="diagnostics">Diagnostic et journal de la carte</h2>
+<p><strong>Ressources de la carte</strong> (processeur, mémoire, stockage, température), <strong>Fréquence et
+réactivité</strong>, <strong>Réinitialiser les appareils USB</strong>. <strong>Lire le journal de la carte</strong>
+montre ce que la carte a vu. Chaque ligne a un niveau (<strong>E</strong> erreur, <strong>W</strong> avertissement,
+<strong>I</strong> info) et une catégorie : HUB (le hub et son port), DEV (appareils branchés et débranchés), INPUT
+(lecture des appareils), SYNC (timing), WATCH (les contrôles de la carte), HEALTH (résumés), OUTPUT, APP, BT, STORE,
+SYS, USB. Choisissez un niveau et une catégorie, ou cherchez, pour ne voir que ce qui vous intéresse ;
+<em>Copier</em> et <em>Enregistrer…</em> pour l'envoyer. <em>Cette application</em> : ses journaux, votre dossier de
+fichiers, l'autotest.</p>
+<h2 id="logs">Journaux</h2>
+<p>La journalisation est désactivée par défaut. Dans <strong>Outils › Journaux</strong> :</p>
+<ul>
+<li><strong>Journaliser les erreurs</strong> : les erreurs plus démarrer / arrêter / pause, ce qui suffit pour la plupart des dépannages.</li>
+<li><strong>Journaliser aussi les appuis et événements</strong> : aussi chaque appui de touche et de bouton et chaque changement de bouton de manette. Activez-le seulement pendant que vous reproduisez un problème.</li>
+<li><strong>Ouvrir le dossier des journaux</strong> : ouvre <code>Documents\Genius Mapper\Logs</code>.</li>
+<li><strong>Ouvrir le dossier de mes fichiers</strong> : ouvre <code>Documents\Genius Mapper</code> (configurations, enregistrements, fonds).</li>
+</ul>
+<p>Le journal actuel est <code>genius_mapper.log</code> (texte brut). Quand il atteint 2 Mo, il est compressé en <code>.gz</code> (environ 10× plus petit) et un nouveau commence. Seuls les 4 fichiers compressés les plus récents sont gardés, donc le dossier reste sous environ 10 Mo.</p>
+<h2 id="share-logs">Partager les journaux avec l'assistance</h2>
+<p>Quand quelque chose ne va pas, un journal nous montre ce que la carte a vu. Activez la journalisation, reproduisez le problème, puis envoyez le journal par e-mail. Le fichier ne dépasse jamais 5 Mo, il passe donc par n'importe quel e-mail.</p>
+<ol class="steps">
+<li>Ouvrez <strong>À propos › Journaux</strong> (dans l'app, ou sur la page téléphone).</li>
+<li>Activez <strong>Journalisation</strong>. La carte continue d'enregistrer, même après un redémarrage, jusqu'à ce que vous l'arrêtiez.</li>
+<li>Jouez jusqu'à ce que le problème se reproduise.</li>
+<li>Touchez <strong>Partager</strong> sur un téléphone, ou <strong>Envoyer les journaux</strong> dans l'app. Sur un téléphone, choisissez votre app d'e-mail : le fichier est déjà joint. Envoyez-le à <strong>laib.fab@gmail.com</strong> (la page a un bouton pour copier l'adresse). Dans l'app, l'e-mail s'ouvre avec l'adresse et l'objet remplis : glissez le fichier du dossier qui s'ouvre dans l'e-mail.</li>
+<li>Désactivez <strong>Journalisation</strong> quand vous avez fini.</li>
+</ol>
+<p>L'objet contient l'ID de votre carte et son firmware, pour que nous sachions de quelle carte il s'agit. Le fichier contient le journal de la carte, ce qui est branché dessus et comment elle est réglée (et le journal de l'app, depuis le PC). Il ne contient jamais de mots de passe. <em>Copier</em> met le même rapport dans le presse-papiers.</p>
+<h2 id="troubleshooting">Dépannage</h2>
+<table>
+<tr><th>Problème</th><th>Essayez ceci</th></tr>
+<tr><td>Le stick droit ne bouge pas</td><td>Vérifiez le sélecteur de souris : la souris choisie n'est peut-être pas celle que vous utilisez, ou elle a été débranchée (la ligne d'état avertit). Essayez <em>Toute souris</em>.</td></tr>
+<tr><td>Le stick droit plonge vers le centre pendant le mouvement</td><td>Augmentez <em>Maintenir pendant les pauses</em> (Avancé › Stick droit › Principal), par ex. à 60–80 ms.</td></tr>
+<tr><td>Le stick droit atteint sans cesse la poussée maximale</td><td>Augmentez la valeur cm/360 (plus lent), ou baissez la <em>Sortie max</em>. Regardez les valeurs x / y en direct pendant que vous bougez.</td></tr>
+<tr><td>Un tour complet ne correspond pas à la valeur cm/360</td><td>Vérifiez le DPI dans la fenêtre principale, puis lancez <em>Calibrer…</em> pour cette application. Utilisez la courbe Linéaire ; les autres courbes changent volontairement la sensation.</td></tr>
+<tr><td>Les petits mouvements de souris ne font rien</td><td>L'application ignore les petites poussées de stick (sa propre zone morte). Baissez la valeur cm/360 ou choisissez une courbe avec un départ plus rapide.</td></tr>
+<tr><td>Le stick semble tremblant</td><td>Choisissez un lissage plus stable (Équilibré, Stable ou Adaptatif · précis) ; voir <a href="#smoothing">Le lissage en détail</a>.</td></tr>
+<tr><td>Le stick semble lent</td><td>Essayez Lissage › Adaptatif · précis ou Kalman · rapide (voir <a href="#smoothing">Le lissage en détail</a>) ; vérifiez que le taux d'interrogation est d'au moins 250 Hz.</td></tr>
+<tr><td>La page téléphone ne s'ouvre pas</td><td>Le téléphone doit être sur le même réseau que la carte. Essayez <strong>http://geniusmapper</strong>, ou rejoignez le Wi-Fi de la carte <strong>GeniusMapper-XXXX</strong> (mot de passe geniusmapper) : la page s'ouvre toute seule.</td></tr>
+<tr><td>« Non appairé » sur le téléphone ou en Bluetooth</td><td>Maintenez <strong>View + Menu</strong> sur la manette de la carte pendant 3 secondes. Voir <a href="#usb-modes">Appairage</a>.</td></tr>
+<tr><td>Remote Play ne trouve pas la PS5</td><td>La PS5 doit être allumée, ou en mode repos avec <em>Rester connecté à Internet</em> activé, et sur le même réseau. Ou tapez son adresse. Voir <a href="#remote-play">PlayStation Remote Play</a>.</td></tr>
+<tr><td>Le stick dérive</td><td>Augmentez sa zone morte intérieure (Avancé › Manette).</td></tr>
+<tr><td>Pas de vibration</td><td>Cochez Vibration, puis Arrêter et Démarrer. Certaines manettes ne vibrent qu'en USB.</td></tr>
+<tr><td>Le bouton d'enregistrement ne fait rien</td><td>Choisissez-le sur la page Enregistrements, puis enregistrez la config sur la carte.</td></tr>
+<tr><td>Un enregistrement joue trop tôt dans un jeu</td><td>Le jeu était plus lent que lors de l'enregistrement : sur la page Enregistrements, allongez l'attente avant cette étape.</td></tr>
+<tr><td>Une touche semble bloquée</td><td>Appuyez deux fois sur le raccourci (pause, reprise). Cela réinitialise chaque comportement.</td></tr>
+<tr><td>Autre chose</td><td><a href="#share-logs">Partager les journaux avec l'assistance</a> : activez la journalisation, reproduisez le problème, puis envoyez le journal.</td></tr>
+</table>
+<h2 id="limits">Bon à savoir</h2>
+<ul>
+<li>Le sélecteur de clavier est enregistré avec le profil, mais tous les claviers pilotent la manette.</li>
+<li><strong>Une manette en entrée, une manette virtuelle en sortie.</strong> Les touches du clavier fonctionnent toujours comme entrées en mode manette si vous les affectez.</li>
+<li>Non pris en charge : le pavé tactile PlayStation comme souris, le gyroscope et la barre lumineuse.</li>
+<li>Rien ne doit tourner sur le PC pendant que vous jouez : une fois votre config enregistrée sur la carte, vous pouvez fermer l'app.</li>
+</ul>
+</main>
+<script>
+(function () {
+  const input = document.getElementById("q");
+  const box = document.getElementById("results");
+  const main = document.querySelector("main");
+  const heads = Array.from(main.querySelectorAll("h1, h2"));
+  let timer = null;
+
+  function clear() {
+    main.querySelectorAll("mark.hit").forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
+    main.normalize();
+    box.hidden = true;
+    box.innerHTML = "";
+  }
+
+  function sectionOf(node) {
+    let title = "Guide de Genius Mapper";
+    for (const h of heads) {
+      if (h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) title = h.textContent;
+      else break;
+    }
+    return title;
+  }
+
+  function escapeHtml(t) {
+    return t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function search(query) {
+    clear();
+    const q = query.trim();
+    if (q.length < 2) return;
+    const lower = q.toLowerCase();
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const p = n.parentElement;
+        if (!p || p.closest("svg, script, style")) return NodeFilter.FILTER_REJECT;
+        return n.nodeValue.toLowerCase().includes(lower) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const hits = [];
+    for (const node of nodes) {
+      const text = node.nodeValue, low = text.toLowerCase(), frag = document.createDocumentFragment();
+      let i = 0, at;
+      while ((at = low.indexOf(lower, i)) !== -1) {
+        frag.append(text.slice(i, at));
+        const mark = document.createElement("mark");
+        mark.className = "hit";
+        mark.textContent = text.slice(at, at + q.length);
+        mark.dataset.n = hits.length;
+        frag.append(mark);
+        hits.push({ mark, before: text.slice(Math.max(0, at - 40), at), word: text.slice(at, at + q.length),
+                    after: text.slice(at + q.length, at + q.length + 50) });
+        i = at + q.length;
+      }
+      frag.append(text.slice(i));
+      node.replaceWith(frag);
+    }
+    box.hidden = false;
+    if (!hits.length) {
+      box.innerHTML = '<div class="count">Aucun résultat pour "' + escapeHtml(q) + '"</div>';
+      return;
+    }
+    const shown = hits.slice(0, 40);
+    let html = '<div class="count">' + hits.length + " résultat" + (hits.length === 1 ? "" : "s") +
+               (hits.length > shown.length ? ", les " + shown.length + " premiers affichés" : "") + "</div>";
+    for (const h of shown) {
+      html += '<a href="#" data-n="' + h.mark.dataset.n + '"><b>' + escapeHtml(sectionOf(h.mark)) + "</b><span>" +
+              (h.before.length >= 40 ? "…" : "") + escapeHtml(h.before) + "<mark>" + escapeHtml(h.word) +
+              "</mark>" + escapeHtml(h.after) + (h.after.length >= 50 ? "…" : "") + "</span></a>";
+    }
+    box.innerHTML = html;
+  }
+
+  box.addEventListener("click", e => {
+    const a = e.target.closest("a[data-n]");
+    if (!a) return;
+    e.preventDefault();
+    main.querySelectorAll("mark.hit.current").forEach(m => m.classList.remove("current"));
+    const mark = main.querySelector('mark.hit[data-n="' + a.dataset.n + '"]');
+    if (mark) {
+      mark.classList.add("current");
+      mark.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+  input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => search(input.value), 120); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Escape") { input.value = ""; clear(); }
+    if (e.key === "Enter") { const first = box.querySelector("a[data-n]"); if (first) first.click(); }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Guía de Genius Mapper</title>
+<style>
+  :root {
+    --bg: #10141b; --panel: #161c25; --raised: #1e2631; --border: #2c3644;
+    --text: #e6ebf2; --muted: #8a96a8; --accent: #7aa2ff; --warn: #f0b44c; --danger: #f0645a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  nav { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; overflow-y: auto;
+        background: var(--panel); border-right: 1px solid var(--border); padding: 24px 16px; }
+  nav .brand { font-size: 18px; font-weight: 700; margin: 0 8px 4px; }
+  nav .sub { color: var(--muted); font-size: 12px; margin: 0 8px 20px; }
+  nav a { display: block; color: var(--muted); text-decoration: none; padding: 5px 8px;
+          border-radius: 6px; font-size: 14px; }
+  nav a:hover { color: var(--text); background: var(--raised); }
+  nav .group { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1px;
+               text-transform: uppercase; margin: 18px 8px 6px; }
+  main { margin-left: 250px; padding: 40px 56px 80px; max-width: 980px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 48px 0 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  h3 { font-size: 16px; margin: 24px 0 8px; }
+  p, li { color: #cfd3d8; }
+  .lead { color: var(--muted); font-size: 16px; margin-bottom: 28px; }
+  code, kbd { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; }
+  kbd { background: var(--raised); border: 1px solid var(--border); border-bottom-width: 2px;
+        border-radius: 4px; padding: 1px 6px; color: var(--text); }
+  code { background: var(--raised); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+        padding: 12px 16px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  .note, .tip, .warn { border-radius: 8px; padding: 12px 16px; margin: 16px 0; border: 1px solid; }
+  .tip { background: #16203a; border-color: #3d5a9e; }
+  .note { background: var(--panel); border-color: var(--border); }
+  .warn { background: #2c2416; border-color: var(--warn); }
+  .tip strong { color: var(--accent); } .warn strong { color: var(--warn); }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 40px; margin: 12px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px;
+        border-radius: 50%; background: var(--accent); color: #0d1117; font-weight: 700;
+        display: grid; place-items: center; font-size: 13px; }
+  .figure { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .search { margin: 0 4px 14px; position: relative; }
+  .search input { width: 100%; padding: 8px 10px 8px 32px; border-radius: 8px; border: 1px solid var(--border);
+                  background: var(--raised); color: var(--text); font: inherit; font-size: 14px; outline: none; }
+  .search input:focus { border-color: var(--accent); }
+  .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
+  .results { margin: 0 4px 14px; }
+  .results .count { color: var(--muted); font-size: 12px; margin: 0 4px 6px; }
+  .results a { display: block; padding: 6px 8px; border-radius: 6px; margin-bottom: 2px; }
+  .results a b { display: block; color: var(--text); font-size: 13px; font-weight: 600; }
+  .results a span { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+  .results a span mark { background: none; color: var(--accent); font-weight: 600; }
+  mark.hit { background: rgba(122, 162, 255, .28); color: inherit; border-radius: 3px; padding: 0 1px; }
+  mark.hit.current { background: var(--warn); color: #10141b; }
+  main a { color: var(--accent); }
+  /* right-to-left languages (Arabic): the sidebar and everything that hangs off an edge swap sides */
+  [dir=rtl] nav { left: auto; right: 0; border-right: none; border-left: 1px solid var(--border); }
+  [dir=rtl] main { margin-left: 0; margin-right: 250px; }
+  [dir=rtl] th, [dir=rtl] td { text-align: right; }
+  [dir=rtl] .steps li { padding-left: 0; padding-right: 40px; }
+  [dir=rtl] .steps li::before { left: auto; right: 0; }
+  [dir=rtl] .search input { padding: 8px 32px 8px 10px; }
+  [dir=rtl] .search svg { left: auto; right: 10px; }
+  [dir=rtl] body { font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
+  [dir=rtl] strong, [dir=rtl] em, [dir=rtl] code { unicode-bidi: plaintext; }
+  @media (max-width: 800px) {
+    nav { position: static; width: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    main { margin-left: 0; padding: 24px 20px 60px; }
+    [dir=rtl] nav { border-left: none; }
+    [dir=rtl] main { margin-right: 0; }
+  }
+</style>
+</head>
+<body>
+<nav>
+<div class="brand">Genius Mapper</div>
+<div class="sub">Ratón, teclado o mando → la placa Genius Mapper</div>
+<div class="search">
+<svg aria-hidden="true" height="14" viewbox="0 0 16 16" width="14"><circle cx="7" cy="7" fill="none" r="5" stroke="#8a96a8" stroke-width="1.8"></circle><path d="M11 11l3.5 3.5" stroke="#8a96a8" stroke-linecap="round" stroke-width="1.8"></path></svg>
+<input aria-label="Buscar en la guía" autocomplete="off" id="q" placeholder="Buscar en la guía  ( / )" type="search"/>
+</div>
+<div class="results" hidden="" id="results"></div>
+<div class="group">Para empezar</div>
+<a href="#what">Qué hace GeniusMapper</a>
+<a href="#install">Instalación</a>
+<a href="#first-run">Primer uso</a>
+<a href="#main-window">La ventana y sus páginas</a>
+<a href="#configurations">Configuraciones, perfiles y la placa</a>
+<a href="#storage">Almacenamiento de la placa y copias de seguridad</a>
+<div class="group">Conceptos básicos</div>
+<a href="#assigning">Asignar teclas</a>
+<a href="#right-click">Menú del clic derecho</a>
+<a href="#additional">Asignaciones adicionales</a>
+<a href="#wheel">Rueda y botones laterales</a>
+<a href="#profiles">Perfiles 1–4</a>
+<a href="#codes">Códigos de configuración</a>
+<a href="#hotkeys">Atajos</a>
+<a href="#appearance">Apariencia</a>
+<a href="#language">Idioma</a>
+<div class="group">Avanzado</div>
+<a href="#advanced">Opciones avanzadas</a>
+<a href="#right-stick">Stick derecho: curva y sensibilidad</a>
+<a href="#smoothing">El suavizado en detalle</a>
+<a href="#layer">ADS (LT mantenido)</a>
+<a href="#stick-output">Salida del stick: desviación, velocidad de teclas, cuadrado</a>
+<a href="#sticks-only">Solo sticks: anular la zona muerta y la curva del juego, stick de vuelo en bruto</a>
+<a href="#analog">Comportamiento analógico</a>
+<a href="#favorites">Favoritos</a>
+<a href="#assistant">Asistente</a>
+<a href="#behaviors">Comportamientos</a>
+<a href="#steps">Pasos de botones</a>
+<a href="#continuous">Reproducción continua</a>
+<a href="#recordings">Grabaciones</a>
+<a href="#polling">Frecuencia de sondeo</a>
+<div class="group">Mando como entrada</div>
+<a href="#hybrid">Mando + ratón</a>
+<a href="#controller-sticks">Sticks y gatillos</a>
+<a href="#controller-combos">Combos de pausa y de perfil</a>
+<a href="#controller-tester">Probador de mando</a>
+<div class="group">La placa GeniusMapper</div>
+<a href="#usb">La placa GeniusMapper</a>
+<a href="#usb-modes">Emparejar: mantén View + Menu</a>
+<a href="#usb-slots">Guardar en la placa</a>
+<a href="#usb-devices">Dispositivos en la placa</a>
+<a href="#board-devices">Página Dispositivos</a>
+<a href="#kbm-output">Salida teclado + ratón</a>
+<a href="#connection">Página Conexión</a>
+<a href="#phone-page">Página para el móvil (sin PC)</a>
+<a href="#firmware">Actualizaciones de firmware</a>
+<a href="#usb-calibrate">Velocidad de giro en la placa</a>
+<a href="#usb-led">Colores del LED</a>
+<a href="#remote-play">PlayStation Remote Play</a>
+<div class="group">Studio</div>
+<a href="#studio">Studio</a>
+<a href="#gm-assist">GM Assist</a>
+<a href="#pattern-designer">Pattern Designer</a>
+<a href="#draw-pattern">Dibujar la forma</a>
+<div class="group">Ayuda</div>
+<a href="#diagnostics">Diagnóstico y el registro de la placa</a>
+<a href="#logs">Registros</a>
+<a href="#share-logs">Compartir registros con soporte</a>
+<a href="#troubleshooting">Solución de problemas</a>
+<a href="#limits">Conviene saber</a>
+</nav>
+<main>
+<h1>Guía de Genius Mapper</h1>
+<p class="lead">GeniusMapper te deja jugar a cualquier juego a tu manera. Conecta un ratón, un teclado o un mando a la placa GeniusMapper, y la placa lo convierte en el mando que espera la consola o el PC. La placa hace todo el trabajo: sin controladores, y nada tiene que ejecutarse en el PC mientras juegas.</p>
+<h2 id="what">Qué hace GeniusMapper</h2>
+<ul>
+<li><strong>La placa</strong> va entre tus dispositivos y la consola o el PC. Lee tu ratón, teclado o mando y envía un mando (Xbox, DualSense) o un teclado y un ratón.</li>
+<li><strong>La app</strong> (este programa, en un PC con Windows) es donde lo configuras todo: qué tecla pulsa qué botón, lo rápido que gira la mira, los perfiles y más. Guardas tu configuración en la placa, y la placa la conserva.</li>
+<li><strong>La página del móvil</strong> es una pequeña página de ajustes que sirve la propia placa. Abre <strong>http://geniusmapper.local</strong> en un móvil o una tableta para cambiar tu configuración sin PC.</li>
+<li><strong>PlayStation Remote Play</strong>: la placa también puede jugar en una PS5 a través de tu red doméstica, sin cable a la PS5.</li>
+</ul>
+<div class="tip"><strong>Hazlo simple:</strong> la app y la página del móvil solo muestran los ajustes de todos los días (<em>Básico</em>). Cambia a <em>Avanzado</em> para verlo todo. Toca el pequeño <strong>?</strong> junto a cualquier ajuste para ver qué significa: todas las explicaciones están en esta guía.</div>
+<h2 id="install">Instalación</h2>
+<ol class="steps">
+<li>Descomprime <strong>GeniusMapper-&lt;version&gt;-portable.zip</strong> donde quieras y ejecuta
+      <strong>GeniusMapper.exe</strong>, o ejecuta el instalador para tener una entrada en el menú Inicio. Windows puede
+      decir <em>Windows protegió su PC</em> porque la app no está firmada: haz clic en <em>Más información › Ejecutar
+      de todas formas</em>.</li>
+<li>No hace falta ningún controlador: la placa hace el mapeo y aparece como un mando normal.</li>
+<li>Tus configuraciones y copias de seguridad se guardan en <strong>Documentos\Genius Mapper</strong> (Diagnóstico ›
+      Abrir la carpeta de mis archivos) y se quedan ahí si desinstalas. <strong>Diagnóstico › Ejecutar
+      autoprueba</strong> comprueba la app.</li>
+</ol>
+<h2 id="first-run">Primer uso</h2>
+<ol class="steps">
+<li>Conecta el ratón y el teclado (o el mando) al hub de la placa, y el USB-C de la placa al PC o a la consola.</li>
+<li>Abre la app. Conecta la placa a este PC por USB, o elígela en Conexión › Bluetooth (aparece como <em>GeniusMapper BT</em>). La luz de arriba se pone verde cuando está conectada.</li>
+<li>La primera vez por Bluetooth o por la red, la app te pide emparejar: mantén <strong>View + Menu</strong> en el mando conectado a la placa durante 3 segundos (¿sin mando? mira <a href="#usb-modes">Emparejar</a>). El USB nunca necesita emparejar.</li>
+<li>En la página <strong>Mapeo</strong>, haz clic en un botón del dibujo y pulsa la tecla que quieras en el teclado de
+      la placa. Tus cambios funcionan en la placa al instante: pruébalos.</li>
+<li>Pulsa <strong>Guardar en la placa</strong> (arriba a la derecha). La placa guarda esta configuración como la predeterminada y la ejecuta cada vez que arranca. Cerrar y volver a abrir la app mientras la placa sigue encendida recupera la configuración que tenías abierta; después de que la placa se reinicie (desconectada, corte de corriente), se abre su predeterminada.</li>
+<li>Guárdala también en el PC (<strong>Configuraciones › Guardar</strong>) para volver a ella.</li>
+</ol>
+<h2 id="main-window">La ventana y sus páginas</h2>
+<p>Arriba: la configuración que editas (un punto • indica cambios sin guardar), la luz de la placa (verde = conectada;
+haz clic para la página Conexión) y <strong>Guardar en la placa</strong>. A la izquierda, una página por tema:</p>
+<table>
+<tr><th>Página</th><th>Qué contiene</th></tr>
+<tr><td><strong id="mapping">Mapeo</strong></td><td>Qué lee la placa (ratón y teclado, ratón y mando), los DPI del
+      ratón y la tecla de pausa; el dibujo del mando con Mapeos adicionales, Opciones avanzadas, Favoritos y el
+      asistente; los perfiles de esta configuración abajo.</td></tr>
+<tr><td><strong>Configuraciones</strong></td><td>Nueva, abrir, guardar, guardar como, duplicar, renombrar y borrar
+      configuraciones de este PC; códigos de configuración; hacer de la configuración actual la predeterminada de la
+      placa.</td></tr>
+<tr><td><strong>Almacenamiento de la placa</strong></td><td>Las configuraciones guardadas en la placa, la
+      predeterminada (★), las copias de seguridad.</td></tr>
+<tr><td><strong>Salida</strong></td><td>Lo que ve el PC o la consola: Xbox, teclado + ratón, DualSense, o passthrough (igual que el mando conectado).</td></tr>
+<tr><td><strong>Dispositivos</strong></td><td>Lo que está conectado a la placa, por Ratones, Teclados y Mandos; qué
+      ratón y qué teclado manejan el mando; frecuencias de sondeo.</td></tr>
+<tr><td><strong>Conexión</strong></td><td>USB, Bluetooth, Wi-Fi o Ethernet; emparejamiento; la página del móvil; firmware.</td></tr>
+<tr><td><strong>Diagnóstico</strong></td><td>Recursos de la placa, sondeo y respuesta, el registro de la placa con
+      filtros, Restablecer dispositivos USB, los registros de la app.</td></tr>
+<tr><td><strong>Remote Play</strong></td><td>Jugar en una PS5 por tu red doméstica.</td></tr>
+<tr><td><strong>Ajustes</strong></td><td>Tema, dibujo del mando, fondo, idioma, atajos, favoritos; en General, avisos cuando llegas al techo de giro (desactivados por defecto).</td></tr>
+<tr><td><strong id="about">Acerca de</strong></td><td>La versión y el número de compilación de la app, el firmware de la placa (o el último visto cuando no está conectada), <em>Copiar las versiones</em> para informar de errores, y <em>Registros</em> para <a href="#share-logs">compartir registros</a>. También Ayuda › Acerca de.</td></tr>
+<tr><td><strong id="guide-page">Guía</strong></td><td>Justo después de Acerca de: abre esta guía, o va directo a un tema (primeros pasos, la página del móvil, Remote Play, compartir registros, solución de problemas). También Ayuda › Guía del usuario (<kbd>F12</kbd>).</td></tr>
+</table>
+<p>Los pequeños botones <strong>?</strong> abren esta guía en la sección correspondiente: la app mantiene sus pantallas cortas y las explicaciones están aquí. Menú <strong>Ir</strong>: <kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>Ctrl</kbd>+<kbd>9</kbd> saltan a las páginas.</p>
+<h2 id="assigning">Asignar teclas</h2>
+<p>Haz clic en cualquier botón o gatillo del mando y luego pulsa una tecla, haz clic con un botón del ratón o desplaza la rueda dentro del recuadro discontinuo. <em>Borrar</em> lo quita; <em>Cancelar</em> mantiene el anterior.</p>
+<ul>
+<li><strong>Stick izquierdo</strong>: haz clic en él para definir las cuatro teclas de dirección y el clic del stick.</li>
+<li><strong>Stick derecho</strong>: haz clic en él para definir el clic del stick, con accesos directos a su curva y sus ajustes analógicos.</li>
+<li>Un botón, gatillo o stick sin nada asignado muestra <em>Sin asignar</em>.</li>
+</ul>
+<p>No puedes asignar la tecla rápida ni una tecla de cambio de perfil a un botón, porque están reservadas.</p>
+<h2 id="right-click">Menú del clic derecho</h2>
+<table>
+<tr><th>Elemento</th><th>Qué hace</th></tr>
+<tr><td>Editar…</td><td>Cambia la tecla principal de este botón (igual que el clic izquierdo).</td></tr>
+<tr><td>Copiar / Pegar</td><td>Copia las asignaciones, comportamientos y pasos de un botón y luego haz clic derecho en otro botón y Pega para darle la misma configuración.</td></tr>
+<tr><td>Borrar</td><td>Quita todo lo asignado a este botón. En <strong>LT / RT</strong> (L2 / R2) con un mando, también se desactiva el propio gatillo del mando, para que el gatillo quede realmente vacío.</td></tr>
+<tr><td>LT del mando funciona</td><td>(LT / RT, con un mando) márcalo para que el propio gatillo del mando lo vuelva a pulsar, desmárcalo para desactivarlo.</td></tr>
+<tr><td>Opciones…</td><td>Cada entrada que pulsa este botón con su nombre y comportamiento (pulsar, doble pulsación, mantener, alternar; mantener un tiempo, doble toque), más sus pasos de botones.</td></tr>
+</table>
+<p>Haz clic derecho en un <strong>stick</strong> para:</p>
+<table>
+<tr><th>Elemento</th><th>Qué hace</th></tr>
+<tr><td>Borrar stick izquierdo / Borrar stick derecho</td><td>Ya nada mueve el stick: se quitan sus teclas de dirección y todo lo demás que lo movía (el ratón en el stick derecho, el propio stick del mando). Se conserva el clic del stick. La etiqueta muestra <em>Sin asignar</em>.</td></tr>
+<tr><td>El ratón mueve el stick derecho</td><td>(Ratón y teclado, Mando + ratón) activado por defecto; desmárcalo para quitar el ratón del stick, márcalo para recuperarlo tras un Borrar.</td></tr>
+<tr><td>El stick izquierdo del mando funciona / el stick derecho funciona (también)</td><td>(Con un mando) el propio stick del mando mueve el virtual. Desmárcalo para desactivarlo, p. ej. para usar solo la cruceta, o para que no se pueda tocar sin querer.</td></tr>
+<tr><td>Activar el comportamiento analógico</td><td>Y sus ajustes (consulta <a href="#analog">Comportamiento analógico</a>).</td></tr>
+<tr><td>Editar clic del stick / Opciones del clic del stick</td><td>El botón de clic del stick.</td></tr>
+</table>
+<h2 id="additional">Asignaciones adicionales</h2>
+<p>Un botón puede tener muchas entradas, y una entrada puede pulsar muchos botones.</p>
+<ul>
+<li><strong>Tecla extra para un botón</strong>: <kbd>F</kbd> ya pulsa X y quieres que <kbd>G</kbd> también pulse X. Haz clic en <em>Añadir asignación</em> → <em>+ Añadir asignación</em> → pulsa <kbd>G</kbd> → marca X.</li>
+<li><strong>Combo</strong>: marca varios controles, p. ej. LB y RB, y una sola tecla los pulsa a la vez.</li>
+<li>Las <em>Opciones…</em> de cada fila te permiten <strong>poner nombre</strong> a la asignación y definir su comportamiento (consulta <a href="#behaviors">Comportamientos</a>).</li>
+<li><strong>+ Añadir reproducción continua</strong> crea una secuencia que no necesita ninguna tecla (consulta <a href="#continuous">Reproducción continua</a>).</li>
+</ul>
+<p>Ábrelas con <em>Añadir asignación</em> o <strong>Herramientas › Asignaciones adicionales</strong> (<kbd>Ctrl</kbd>+<kbd>M</kbd>).</p>
+<p><strong>En el dibujo del mando</strong> cada etiqueta muestra solo la primera asignación. Las demás están tras la pequeña insignia <strong>+1</strong> en la esquina exterior de la etiqueta: haz clic para ver la lista. Por ejemplo en RT: <code>RT = R2</code> en la etiqueta, y la insignia muestra <code>LMB → RT</code>. La lista es solo para consultar; <em>Editar en Asignaciones adicionales…</em> abre la ventana para cambiarlas.</p>
+<h2 id="wheel">Rueda y botones laterales</h2>
+<p>Los botones laterales (<code>Mouse4</code>, <code>Mouse5</code>), el botón central y la rueda se pueden asignar. Cada paso de la rueda se convierte en un toque rápido del botón asignado (60 ms por defecto; cámbialo en Avanzado › General). Los desplazamientos rápidos se ponen en cola para no perder ningún paso; lo que lleve más de un segundo de retraso se omite para que el mando nunca vaya muy por detrás de tu mano.</p>
+<div class="tip"><strong>Buenos usos:</strong> rueda arriba/abajo → cruceta arriba/abajo para desplazarse por menús, o LB/RB para cambiar de pestaña o fila.</div>
+<h2 id="profiles">Perfiles 1–4</h2>
+<p>Una configuración contiene varios <strong>perfiles</strong>, que se muestran abajo en la ventana principal entre la tecla rápida e Iniciar. Cada perfil tiene sus propias asignaciones, comportamientos, sensibilidad, curvas, ADS, ajustes analógicos, pasos de botones y reproducción continua. Tu ratón, teclado, DPI, Silenciar, la tecla rápida de pausa y la frecuencia de sondeo son comunes a todos.</p>
+<ul>
+<li><strong>Haz clic en un perfil</strong> para cambiar a él, también durante la asignación. Todo lo que edites (incluidas las Opciones avanzadas, cuyo encabezado indica qué perfil editas) se aplica al perfil seleccionado.</li>
+<li><strong>+</strong> añade un perfil nuevo o duplica el actual (hasta 8).</li>
+<li><strong>Haz clic derecho en un perfil</strong> para: Renombrar, Tecla de cambio, Copiar ajustes a otro perfil, Duplicar, Generar un código solo para este perfil, Restablecer valores predeterminados y Eliminar.</li>
+</ul>
+<h3>Teclas de cambio</h3>
+<p>Haz clic derecho en un perfil → <em>Tecla de cambio…</em>, elige una tecla y cómo cambia. Mientras la asignación está en marcha:</p>
+<table>
+<tr><th>Cambiar con</th><th>Qué ocurre</th></tr>
+<tr><td>Una pulsación</td><td>Cambia a ese perfil y se queda.</td></tr>
+<tr><td>Doble pulsación</td><td>Cambia con una doble pulsación rápida (en menos de 300 ms).</td></tr>
+<tr><td>Mantener</td><td>Usa ese perfil solo mientras se mantiene la tecla; vuelve al anterior al soltarla.</td></tr>
+<tr><td>Alternar</td><td>Pulsa para cambiar y vuelve a pulsar para regresar al perfil de origen.</td></tr>
+</table>
+<p>Una tecla de cambio solo sirve para cambiar: no se pasa a tus asignaciones. La etiqueta muestra su tecla, p. ej. <em>Perfil 4 · F4</em>.</p>
+<div class="tip"><strong>Ejemplo:</strong> Perfil 1 a 50,0 cm/360 para menús. Duplícalo como Perfil 2, pon 100,0 cm/360 para avanzar con precisión, y dale al Perfil 2 la tecla de cambio <kbd>F2</kbd> con <em>Mantener</em>: mantén F2 para precisión y suelta para volver.</div>
+<h2 id="configurations">Configuraciones, perfiles y la placa</h2>
+<ul>
+<li>Una <strong>configuración</strong> es todo lo que ajustas: botones, sticks, curvas, lo que lee la placa y sus
+      perfiles. Es un archivo en este PC (página Configuraciones) y se puede guardar en la placa.</li>
+<li>Los <strong>perfiles</strong> son variantes dentro de una configuración entre las que cambias mientras juegas
+      (Normal / Francotirador / Conducción…), con una tecla o una combinación del mando. Son las pastillas de abajo en la
+      página Mapeo.</li>
+<li>La <strong>placa</strong> guarda hasta 15 configuraciones. Una es la <strong>predeterminada</strong> (★): la placa la ejecuta al arrancar o al conectarla, así que siempre hay una. Sin predeterminada ejecuta la integrada (WASD + ratón).</li>
+</ul>
+<p>Página Configuraciones: <strong>Nueva</strong> parte del mapeo predeterminado; <strong>Abrir…</strong> abre un
+archivo .json; <strong>Guardar</strong> / <strong>Guardar como…</strong> lo escriben (Guardar como también sirve para
+exportar una copia); <strong>Duplicar</strong> guarda una copia con otro nombre y sigue editando la copia. La lista
+muestra las configuraciones de tu carpeta Genius Mapper: doble clic para abrir, <em>Renombrar…</em>,
+<em>Borrar</em>. <strong>Guardar en la placa como predeterminada</strong> pone la configuración actual en la placa (en
+la ranura que ya tiene su nombre, o en la primera libre) y le pone la estrella.</p>
+<h2 id="storage">Almacenamiento de la placa y copias de seguridad</h2>
+<p>Cada ranura de la placa, con su nombre y cuándo se guardó; ★ marca la predeterminada.</p>
+<table>
+<tr><td><strong>Guardar la configuración aquí</strong></td><td>En la ranura elegida (sustituye lo que haya).</td></tr>
+<tr><td><strong>Guardar en una ranura nueva</strong></td><td>En la primera ranura libre.</td></tr>
+<tr><td><strong>Cargar en la app</strong></td><td>Abre esa ranura para editarla.</td></tr>
+<tr><td><strong>Renombrar… · ★ Predeterminada · Borrar</strong></td><td>Lo que dicen.</td></tr>
+</table>
+<p>Cuando todas las ranuras están ocupadas, la app no guarda otra: borra una primero, y haz una copia antes si quieres
+conservarla.</p>
+<p><strong>Copias de seguridad</strong>: <em>Copiar la ranura elegida…</em> o <em>Copiar todas las ranuras…</em>
+escribe un archivo .json (en Documentos\Genius Mapper\Backups) con las configuraciones, sus nombres y cuál es la
+predeterminada. <em>Restaurar una copia…</em> las devuelve, en los mismos números (sustituyendo) o en ranuras libres,
+en esta placa u otra. Haz una copia antes de actualizar el firmware.</p>
+<p><strong>Cambiar config con un atajo</strong> (firmware de la placa GM-0.24.0 o más reciente): mantén una combinación de teclas en un dispositivo conectado a la placa — teclado, ratón o mando — para saltar directamente a una config guardada mientras juegas, sin PC una vez configurado. <em>Añadir un atajo…</em>, pulsa las teclas (por ejemplo Alt + Mayús + G, hasta cuatro entradas juntas), y elige a qué config guardada cambian. La placa vigila la combinación y carga esa config al instante, en pleno juego. Elige teclas que un juego no use de otro modo juntas. <em>Quitar seleccionado</em> y <em>Borrar todo</em> gestionan la lista (hasta ocho atajos).</p>
+<h2 id="codes">Códigos de configuración</h2>
+<p>Comparte tus ajustes como un código corto de letras y números en lugar de un archivo.</p>
+<ul>
+<li><strong>Archivo › Generar código de configuración…</strong> (<kbd>Ctrl</kbd>+<kbd>G</kbd>): elige toda la configuración o un solo perfil y luego <em>Copiar código</em>. Los códigos empiezan por <code>GM1</code>.</li>
+<li><strong>Archivo › Importar código de configuración…</strong> (<kbd>Ctrl</kbd>+<kbd>I</kbd>): pega un código. Una configuración completa sustituye todos tus perfiles; un solo perfil va al perfil que elijas.</li>
+<li>Los códigos solo guardan lo que difiere de los valores predeterminados, así que un perfil poco personalizado da un código corto; más asignaciones y pasos lo alargan.</li>
+<li>Un código de configuración completa es una copia exacta: DPI del ratón, lo que lee la placa, el ratón y el teclado elegidos, cada ajuste, el perfil activo y el nombre de la configuración. Solo Enviar el mando a un host se queda atrás (contiene la dirección de otro PC y una clave de emparejamiento). Si el código elige un ratón o un teclado que no está conectado a tu placa, sirve cualquiera hasta que elijas uno.</li>
+<li>Los espacios, guiones y minúsculas se ignoran al importar, y un código mal escrito se rechaza en lugar de importar algo erróneo. No se usan las letras I, L, O y U, para evitar confusiones.</li>
+</ul>
+<h2 id="hotkeys">Atajos</h2>
+<p><strong>Herramientas › Atajos…</strong> muestra cada comando de menú con su atajo de teclado. Haz clic en un atajo y pulsa las teclas nuevas para cambiarlo, la ✕ del recuadro para quitarlo, <em>Predeterminado</em> para recuperarlo, o <em>Restablecer todo</em>. <em>Guardar</em> los conserva en este PC.</p>
+<table>
+<tr><th>Predeterminado</th><th>Comando</th></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Guardar</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Importar / Exportar configuración</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>G</kbd> / <kbd>Ctrl</kbd>+<kbd>I</kbd></td><td>Generar / Importar código de configuración</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd> / <kbd>Ctrl</kbd>+<kbd>2</kbd></td><td>Ver › Mando › Xbox / PlayStation</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> / <kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Opciones avanzadas / Asignaciones adicionales</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Detectar dispositivos / Grabaciones</td></tr>
+<tr><td><kbd>F12</kbd> / <kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>Guía de uso / Salir</td></tr>
+</table>
+<p>Dos comandos no pueden compartir atajo, y una letra o un número solos necesitan <kbd>Ctrl</kbd>, <kbd>Alt</kbd> o <kbd>Shift</kbd> (por sí solos se activarían mientras escribes un nombre). Los atajos funcionan mientras editas; con la asignación activa, la app ignora el teclado. La <a href="#safety">tecla rápida</a> de activar/desactivar la asignación (F1) es aparte: cámbiala abajo en la ventana principal.</p>
+<h2 id="appearance">Apariencia</h2>
+<p><strong>Ver › Tema</strong> cambia de tema con un clic. <strong>Ver › Apariencia…</strong> lo tiene todo:</p>
+<table>
+<tr><th>Ajuste</th><th>Opciones</th></tr>
+<tr><td>Tema</td><td>Atardecer neón (por defecto: los colores del logotipo de Genius Mapper), Tinta, Grafito, Verde clásico, Brasa, Día (claro) y Alto contraste.</td></tr>
+<tr><td>Color de acento</td><td>El color de las selecciones, los botones activos y los resaltados. El del tema, once preajustes (entre ellos Rosa neón, Cian neón y Atardecer) o cualquier color personalizado.</td></tr>
+<tr><td>Color del mando</td><td>El color del dibujo del mando: Carbono, Sigilo, Ártico, Azul eléctrico, Rojo pulso, Pino profundo, Volt, Arena, Noche neón o personalizado.</td></tr>
+<tr><td>Imagen de fondo</td><td>Cualquier JPG o PNG. <em>Añadir imagen…</em> la copia en la carpeta <code>Documents\Genius Mapper\Backgrounds</code>; cada imagen que haya ahí aparece como miniatura. Las imágenes siempre llenan la ventana, recortadas en lugar de estiradas. <em>Opacidad</em> ajusta cuánto se ve (5–100 %); los paneles se vuelven algo transparentes para que se vea. También en <strong>Ver › Imagen de fondo</strong>.</td></tr>
+<tr><td>Fuente y tamaño del texto</td><td>Cualquier fuente instalada en tu PC, o la del sistema; tamaño del texto de 11 a 18 px.</td></tr>
+</table>
+<p>Los cambios se aplican al instante y se recuerdan. <em>Restablecer valores predeterminados</em> los deshace todos.</p>
+<p><strong>Ver › Mando › Xbox / PlayStation</strong> (<kbd>Ctrl</kbd>+<kbd>1</kbd> / <kbd>Ctrl</kbd>+<kbd>2</kbd>) elige el mando dibujado en la ventana principal y los nombres de sus botones: LB/RB/LT/RT, Back/Start y A/B/X/Y, o L1/R1/L2/R2, Share/Options y ✕ ○ □ △. En la placa, los botones del mando en las listas usan los mismos nombres. Solo es cómo lo muestra la app: lo que la placa es para el PC o la consola se elige en Placa… › Salida.</p>
+<h2 id="language">Idioma</h2>
+<p><strong>Herramientas › Idioma</strong> cambia la app entre English, Français, Español y العربية. La primera vez, Genius Mapper usa el idioma de tu Windows si es uno de estos; si no, inglés.</p>
+<ul>
+<li>El nuevo idioma se usa tras reiniciar: elige <em>Reiniciar ahora</em> (se te pide guardar antes si algo cambió) o <em>Más tarde</em>.</li>
+<li>Todo cambia: menús, ventanas, mensajes, las listas de la placa y esta guía (Ayuda › Guía de uso y los botones <strong>?</strong> la abren en el mismo idioma). En árabe, las ventanas se disponen de derecha a izquierda.</li>
+<li>Los nombres de las teclas (<kbd>Space</kbd>, <kbd>Ctrl</kbd>), los botones del mando (A, LB, RT) y los nombres de los dispositivos se quedan como están, porque son los que llevan impresos las teclas, los botones y las cajas.</li>
+<li>Las configuraciones, los códigos de configuración y las grabaciones no dependen del idioma: una hecha en francés se carga igual en español.</li>
+</ul>
+<h2 id="advanced">Opciones avanzadas</h2>
+<p>Ábrelas con el botón <em>Opciones avanzadas</em> o <strong>Herramientas › Opciones avanzadas</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>). Es una ventana aparte que puedes dejar abierta durante la asignación; los cambios se aplican al instante.</p>
+<table>
+<tr><th>Pestaña</th><th>Qué contiene</th></tr>
+<tr><td>Mando</td><td>(Entrada de mando) zonas muertas, curva, velocidad e inversión por stick, ADS, gatillos, intercambio de sticks. Ver <a href="#controller-sticks">Sticks y gatillos</a>.</td></tr>
+<tr><td>Stick derecho</td><td>Curva, sensibilidad, suavizado y <a href="#stick-output">salida del stick</a>; ajustes ADS para cuando se mantiene LT; comportamiento analógico.</td></tr>
+<tr><td>Stick izquierdo</td><td><a href="#stick-output">Salida del stick</a> para el stick WASD (Normal, y ADS mientras se mantiene LT); comportamiento analógico.</td></tr>
+<tr><td>Comportamientos</td><td>Cada asignación con su nombre, Cuándo, Hacer y tiempos.</td></tr>
+<tr><td>Pasos de botones</td><td>Pulsaciones de botones, empujes de stick y esperas que se ejecutan al pulsar un botón.</td></tr>
+<tr><td>Reproducción continua</td><td>Secuencias que se repiten sin parar: siempre, solo fuera de ADS o solo en ADS.</td></tr>
+<tr><td>General</td><td>Frecuencia de sondeo y duración del toque de la rueda.</td></tr>
+</table>
+<h2 id="right-stick">Stick derecho: curva y sensibilidad</h2>
+<ul>
+<li>La <strong>sensibilidad</strong> está en <strong>cm/360</strong>: cuántos centímetros mueves el ratón para dar una vuelta completa en la app. <strong>Los valores más bajos son más rápidos</strong>; el predeterminado es 50,0. Haz clic o mantén − y +, o escribe un valor. Desmarca <em>Mismo X e Y</em> para valores horizontal y vertical separados.</li>
+<li>El cm/360 es exacto cuando hay tres cosas ajustadas: el <strong>DPI del ratón</strong> (ventana principal), la sensibilidad y la <strong>velocidad de giro del juego</strong>: lo rápido que gira la app con el stick empujado al máximo (sección Movimiento, 180°/s por defecto). Cada app es distinta, así que mídela una vez por perfil con <strong>Calibrar…</strong>: tras una cuenta atrás de 5 segundos, el stick derecho se empuja a fondo a la derecha durante unos segundos; cuenta las vueltas completas, introduce el número y la velocidad de giro se rellena.</li>
+<li>Bajo la sensibilidad verás la velocidad del ratón que da un empuje completo. Moverlo más rápido no gira más rápido, así que para giros rápidos baja el valor de cm/360.</li>
+<li><strong>Suavizado</strong>: elimina la vibración (pequeños temblores no deseados) del stick. Consulta <a href="#smoothing">El suavizado en detalle</a> más abajo para las opciones, ejemplos y qué hace cada control deslizante.</li>
+<li><strong>Mantener durante las pausas</strong> (40 ms por defecto): el stick se mantiene estable entre informes del ratón y solo empieza a volver al centro cuando el ratón lleva quieto ese tiempo. Súbelo si el stick cae hacia el centro mientras sigues moviendo; bájalo si parece quedarse un poco tras parar.</li>
+<li><strong>Vuelta al centro</strong> (60 ms por defecto): cuánto tarda el stick en volver suavemente cuando el ratón está quieto.</li>
+<li><strong>Salida máx.</strong>: lo máximo que puede llegar el stick. Bájala si las apps van demasiado rápido con el empuje completo.</li>
+<li>Durante la asignación, la línea <em>Stick derecho en directo</em> bajo estos ajustes muestra los valores x / y exactos que se envían (de -1 a +1).</li>
+<li><strong>Curva</strong>: arrastra los dos tiradores redondos. El eje horizontal es cuánto empujas y el vertical cuánto se mueve realmente el stick. Por debajo de la diagonal discontinua, los movimientos pequeños son más lentos y precisos; <em>Precisión (inicio lento)</em> es un buen preajuste para menús y para avanzar en vídeos. Un punto naranja muestra tu entrada en directo durante la asignación.</li>
+</ul>
+<h3 id="smoothing">El suavizado en detalle</h3>
+<p>Tu mano nunca mueve el ratón de forma perfectamente uniforme, y el ratón informa a pequeños pasos, así que la señal bruta del stick tiembla un poco. El suavizado calma ese temblor. La pega: cualquier suavizado también hace que el stick reaccione un poco más tarde. Los tres filtros resuelven ese compromiso de forma distinta. Normal y ADS tienen cada uno su propio ajuste, así que puedes, por ejemplo, dejar Normal ágil y ADS muy estable.</p>
+<p><strong>Suavizado</strong> (desplegable) elige un ajuste ya preparado. <strong>Filtro</strong> y los controles deslizantes de debajo muestran en qué consiste; mueve cualquiera y el desplegable pasa a <em>Personalizado</em>. Bajo los controles, la línea <strong>Efecto</strong> mide el ajuste actual por ti:</p>
+<ul>
+<li><em>sigue un movimiento brusco en ≈ N ms</em>: si de repente llevas el ratón a una velocidad nueva, cuánto tarda el stick en recorrer el 90 % del camino. Más bajo = más reactivo.</li>
+<li><em>conserva ≈ N % del temblor de la mano</em>: cuánto del pequeño temblor que añade una mano (un temblor de 10 Hz más el ruido entre informes) sigue llegando al stick. Más bajo = más estable.</li>
+</ul>
+<p>Un buen ajuste tiene ambos números bajos. Se oponen entre sí, por eso existen filtros más inteligentes que un simple promedio. El temblor de la mano es lento (unas 10 veces por segundo), así que los ajustes ligeros solo lo suavizan algo; para un efecto que se note claramente, usa <em>Estable</em> o más fuerte, o un ajuste <em>Adaptativo · estable</em>.</p>
+<h4>Opciones preparadas</h4>
+<table>
+<tr><th>Opción</th><th>Filtro</th><th>Efecto (retraso · temblor conservado)</th><th>Cuándo usarlo</th></tr>
+<tr><td><strong>Desactivado (sin procesar)</strong></td><td>Exponencial</td><td>ninguno</td><td>Sin suavizado. Para pruebas, o con un ratón de gama alta muy limpio.</td></tr>
+<tr><td><strong>Ligero</strong></td><td>Exponencial</td><td>≈ 50 ms · 51 %</td><td>Un toque de estabilidad, casi sin retraso. Sutil.</td></tr>
+<tr><td><strong>Equilibrado</strong></td><td>Exponencial</td><td>≈ 100 ms · 29 %</td><td>El predeterminado. Buen punto de partida para todo.</td></tr>
+<tr><td><strong>Estable</strong></td><td>Exponencial</td><td>≈ 210 ms · 15 %</td><td>Stick tranquilo para movimientos lentos y pausados; notarás el retraso en giros rápidos.</td></tr>
+<tr><td><strong>Fuerte</strong></td><td>Exponencial</td><td>≈ 520 ms · 6 %</td><td>Claramente flotante: el stick se desliza. Para paneos lentos, cámara cinematográfica, avanzar en vídeos.</td></tr>
+<tr><td><strong>Muy fuerte</strong></td><td>Exponencial</td><td>≈ 1 s · 3 %</td><td>Extremo: el stick va a la deriva detrás del ratón. Sobre todo para notar qué hace el suavizado.</td></tr>
+<tr><td><strong>Adaptativo · reactivo</strong></td><td>Adaptativo (1€)</td><td>≈ 13 ms · 39 %</td><td>Estabilidad ligera, sin retraso en los giros rápidos. Juego rápido.</td></tr>
+<tr><td><strong>Adaptativo · preciso</strong></td><td>Adaptativo (1€)</td><td>≈ 21 ms · 17 %</td><td>Ajustes pequeños estables y giros rápidos. Lo primero que probar si Equilibrado parece lento.</td></tr>
+<tr><td><strong>Adaptativo · estable</strong></td><td>Adaptativo (1€)</td><td>≈ 35 ms · 6 %</td><td>Muy estable al moverse despacio, todavía bastante rápido en movimientos grandes.</td></tr>
+<tr><td><strong>Adaptativo · muy estable</strong></td><td>Adaptativo (1€)</td><td>≈ 63 ms · 2 %</td><td>El movimiento lento queda casi perfectamente quieto; los rápidos tienen un retraso apreciable al alcanzar.</td></tr>
+<tr><td><strong>Kalman · rápido</strong></td><td>Kalman</td><td>≈ 80 ms · 54 %</td><td>Suaviza los bordes y conserva la mayor parte del movimiento de la mano.</td></tr>
+<tr><td><strong>Kalman · suave</strong></td><td>Kalman</td><td>≈ 140 ms · 30 %</td><td>Movimiento suave y natural con un retraso moderado.</td></tr>
+<tr><td><strong>Kalman · fuerte</strong></td><td>Kalman</td><td>≈ 310 ms · 13 %</td><td>Movimiento pesado y deslizante que conserva su impulso.</td></tr>
+</table>
+<h4>Los filtros y sus controles deslizantes</h4>
+<table>
+<tr><th>Filtro</th><th>Cómo funciona</th><th>Controles deslizantes</th></tr>
+<tr><td><strong>Exponencial</strong></td>
+<td>Promedia los valores recientes del stick. Sencillo y predecible: el mismo retraso en cada movimiento, lento o rápido.</td>
+<td><strong>Fuerza</strong> 0–400 %: cuánto tiempo promedia (150 ms por cada 100 %, hasta 600 ms). Ejemplo: 30 % ≈ 45 ms, sigue un movimiento brusco en unos 100 ms; 200 % ≈ 300 ms, unos 0,7 s.</td></tr>
+<tr><td><strong>Adaptativo (1€)</strong></td>
+<td>Cambia su suavizado según la velocidad: fuerte cuando te mueves despacio, casi nulo cuando te mueves rápido. Los ajustes pequeños y cuidadosos quedan estables y los giros rápidos no se retrasan.</td>
+<td><strong>Corte en reposo</strong> (Hz): el suavizado al moverse despacio. Más bajo = más estable; los ms de al lado son el retraso equivalente en reposo. Ejemplo: 1,5 Hz ≈ 106 ms en reposo.<br/>
+<strong>Respuesta a la velocidad (β)</strong>: lo rápido que se abre el suavizado al acelerar. Más alto = menos retraso en movimientos rápidos. Ejemplo: 0,8 es tranquilo, 2,0 es ágil.</td></tr>
+<tr><td><strong>Kalman</strong></td>
+<td>Estima tanto dónde está el stick como hacia dónde va, y mezcla esa estimación con lo que informa el ratón. Como predice, suaviza con muy poco retraso.</td>
+<td><strong>Capacidad de respuesta</strong> 0–100 %: lo rápido que acepta que tu movimiento ha cambiado. Más alto sigue más rápido (y deja pasar más temblor).<br/>
+<strong>Ruido de entrada</strong> 0–100 %: cuánto temblor supone que tiene el ratón. Más alto confía menos en el ratón, así que es más estable pero más lento.</td></tr>
+</table>
+<h4>Ejemplos</h4>
+<ul>
+<li><strong>«El stick va con retraso, pero Ligero tiembla demasiado».</strong> Elige <em>Adaptativo · preciso</em>: sigue un movimiento brusco unas cinco veces más rápido que Equilibrado (≈ 21 ms frente a ≈ 100 ms) y además es más estable.</li>
+<li><strong>«No noto ninguna diferencia».</strong> Ligero y las opciones rápidas son sutiles a propósito. Salta a <em>Fuerte</em> (o Fuerza 150 % o más) para notar claramente el efecto y luego baja hasta que el retraso deje de molestarte.</li>
+<li><strong>«Los ajustes pequeños tiemblan».</strong> Con Adaptativo, baja el <em>Corte en reposo</em> (por ejemplo 1,5 → 1,0 Hz). Con Exponencial, sube la <em>Fuerza</em>.</li>
+<li><strong>«Los giros rápidos van con retraso».</strong> Con Adaptativo, sube la <em>Respuesta a la velocidad</em> (por ejemplo 0,8 → 2,0). Con Kalman, sube la <em>Capacidad de respuesta</em>.</li>
+<li><strong>«Otra sensación al mantener LT».</strong> En la pestaña ADS, elige un ajuste más estable (por ejemplo <em>Estable</em> o <em>Adaptativo · preciso</em> con un corte en reposo más bajo) y deja Normal ágil.</li>
+<li>Observa la línea <em>Efecto</em> mientras mueves un control: busca el menor retraso cuyo número de temblor te parezca bien y pruébalo con la asignación en marcha.</li>
+</ul>
+<p>La placa Genius Mapper USB ejecuta los mismos filtros, incluidos los ajustes fuertes (firmware de la placa 1.1.3 o posterior; con firmware más antiguo solo funciona Exponencial).</p>
+<h2 id="layer">ADS (LT mantenido)</h2>
+<p>ADS significa «apuntar con la mira» (aim down sights): los ajustes que se usan mientras se mantiene LT. Marca <em>Ajustes ADS aparte</em> en la pestaña <strong>ADS (LT mantenido)</strong> y el stick derecho usa su propia curva, sensibilidad y suavizado mientras se mantiene LT. Suelta LT y vuelve a Normal. El stick del dibujo del mando muestra un anillo naranja mientras ADS está activo.</p>
+<div class="tip"><strong>Ejemplo:</strong> sensibilidad normal para moverte por un menú; mantén LT (clic derecho por defecto) para un ADS más lento y preciso al avanzar por una película.</div>
+<h2 id="stick-output">Salida del stick: desviación, velocidad de teclas, cuadrado</h2>
+<p>Al final de <strong>Stick derecho › Normal</strong> y <strong>ADS (LT mantenido)</strong>, y en <strong>Stick izquierdo › Normal</strong> y <strong>ADS (LT mantenido)</strong>. Cada stick tiene sus propios valores para Normal y para ADS. El ADS del stick izquierdo funciona como el del derecho: marca <em>Ajustes ADS aparte</em> y sus ajustes se usan mientras se mantiene LT.</p>
+<table>
+<tr><th>Ajuste</th><th>Qué hace</th></tr>
+<tr><td><strong>Desviación inicial</strong></td><td>El empuje más pequeño que recibe el juego. Cualquier movimiento empieza al menos así de lejos, así que un juego con una zona muerta grande reacciona enseguida. Súbela si los movimientos pequeños del ratón o un toque ligero no hacen nada en el juego.</td></tr>
+<tr><td><strong>Desviación máx.</strong></td><td>Lo más lejos que llega el stick. Bájala para imitar un stick empujado solo en parte (por ejemplo caminar en lugar de correr con WASD).</td></tr>
+<tr><td><strong>Velocidad inicial</strong> y <strong>Aceleración</strong></td><td>Para un stick movido solo por <em>teclas</em> (WASD, o teclas asignadas a las direcciones del stick derecho): lo rápido que se desplaza mientras se mantiene la tecla. Valores bajos: mantén la tecla más tiempo para llegar al borde, y un toque rápido da un stick ligeramente desviado. Velocidad inicial 100 % = empuje completo al instante (predeterminado). La línea bajo los controles dice cuánto tarda una tecla mantenida en llegar al borde. No afecta al movimiento del ratón, los sticks del mando, los gatillos ni los pasos de botones.</td></tr>
+<tr><td><strong>Hacer el stick cuadrado</strong> y <strong>Cuadratura</strong></td><td>El recorrido de un stick suele ser un círculo: empujar en diagonal da un 71 % en cada eje. Cuadrado deja que las diagonales lleguen a las esquinas (100 % X y 100 % Y), como muchos mandos reales. Cuadratura indica cuánto se acerca a un cuadrado (50 % = a medio camino).</td></tr>
+</table>
+<ul>
+<li>Ejemplos de Velocidad inicial / Aceleración: 30 % / 50 % llega al borde en ≈ 350 ms; 50 % / 0 % en ≈ 320 ms a velocidad constante; 20 % / 40 % en ≈ 490 ms; 60 % / 60 % en ≈ 150 ms.</li>
+<li>Soltar las teclas centra el stick al instante. Invertir (A y luego D) vuelve a empezar desde el centro; añadir una segunda dirección (W, luego W + D) sigue sin reiniciar.</li>
+<li>Con el <em>Comportamiento analógico</em> activado en el stick izquierdo, se usa su propia rampa en lugar de la Velocidad inicial.</li>
+<li>La desviación y el cuadrado se aplican a todo lo que envía ese stick, incluidos los pasos de botones, así que un paso que empuja el stick al 50 % también se ajusta al rango de desviación.</li>
+<li>La placa también los ejecuta (firmware 1.1.4 o posterior). Un firmware más antiguo avisa de que la configuración necesita un firmware más nuevo.</li>
+</ul>
+<h2 id="sticks-only">Solo sticks: anular la zona muerta y la curva del juego, stick de vuelo en bruto</h2>
+<p>Abajo en la pestaña <strong>Normal</strong> y <strong>ADS (LT mantenido)</strong> de cada stick (y en Favoritos). Marca <strong>Solo sticks</strong> e indica cómo trata el juego su stick; Genius Mapper envía entonces exactamente la posición del stick que hace que el juego haga lo que hicieron tu ratón o tus teclas. El giro del juego queda lineal respecto al ratón, sin perder nada en su zona muerta. Útil para simuladores de vuelo, juegos de conducción y configuraciones de accesibilidad.</p>
+<table>
+<tr><th>Ajuste</th><th>Qué hace</th></tr>
+<tr><td><strong>Zona muerta del juego</strong></td><td>El empuje por debajo del cual el juego ignora el stick. La salida empieza justo ahí, así que el menor movimiento del ratón ya mueve la cámara. Búscala en los ajustes del juego, o prueba: súbela hasta que el más mínimo movimiento del ratón gire la cámara y para antes de que los movimientos diminutos den saltos.</td></tr>
+<tr><td><strong>Juego a fondo al</strong></td><td>El empuje con el que el juego ya va a toda velocidad (su zona muerta exterior). La salida se detiene ahí, así que se aprovecha todo el rango del ratón.</td></tr>
+<tr><td><strong>Curva del juego</strong></td><td>La curva de respuesta del juego como potencia: Lineal (1), Cuadrática (2), Cúbica (3) o un valor personalizado. Genius Mapper usa la inversa exacta (para Cuadrática, la raíz cuadrada), así que medio empuje del ratón da la mitad de la velocidad de giro del juego.</td></tr>
+<tr><td><strong>Forma de la zona muerta</strong></td><td><em>Redonda</em> para la mayoría de juegos; <em>Por eje</em> cuando el juego tiene una zona muerta separada en cada eje (en forma de cruz), habitual en juegos de vuelo y carreras.</td></tr>
+<tr><td><strong>Stick en bruto (simuladores de vuelo)</strong></td><td>Solo stick derecho. El ratón <em>es</em> la posición del stick, como un joystick de vuelo: mueve el ratón y el stick se queda donde lo dejes, sin mantener, vuelta al centro, suavizado, curva, desviación ni cuadrado. <em>Recorrido del ratón, del centro al borde</em> fija cuánto mueves el ratón para un empuje completo. Cada eje se detiene en su borde por separado.</td></tr>
+<tr><td><strong>Tecla de centrado</strong></td><td>Para todo el perfil (en Stick derecho › Principal). Devuelve un stick en bruto al centro; también centra un stick con comportamiento analógico. La tecla conserva además su propia asignación.</td></tr>
+<tr><td><strong>El ratón mueve el stick izquierdo</strong></td><td>Para todo el perfil. Intercambia los sticks al final, así que el ratón (con todos los ajustes del stick derecho) dirige el stick izquierdo y el stick izquierdo de las teclas pasa al derecho. Muchos simuladores de vuelo ponen cabeceo y alabeo en el stick izquierdo.</td></tr>
+</table>
+<ul>
+<li>La línea bajo los ajustes muestra el resultado, por ejemplo «Medio empuje en el juego = stick al 77 %».</li>
+<li>La fórmula: <code>stick = game deadzone + (game full at − game deadzone) × intended<sup>1 / curve</sup></code>. Se calcula exactamente en cada ciclo (sin redondeo de tabla). Los empujes por debajo del 0,2 % cuentan como centrados, para que un ratón en reposo no se quede en el borde de la zona muerta.</li>
+<li>Orden: desviación, luego Solo sticks y luego cuadrado. Un stick en bruto solo recibe la parte de Solo sticks.</li>
+<li>Salir de un stick en bruto (soltar LT cuando el ADS es en bruto, por ejemplo) lo centra.</li>
+<li>La placa también ejecuta todo esto (firmware 1.3.0 o posterior, formato de configuración 5, solo se usa cuando alguno de estos está activo).</li>
+</ul>
+<h2 id="analog">Comportamiento analógico</h2>
+<p>Haz clic derecho en un stick → <em>Activar el comportamiento analógico</em>, o usa las pestañas de Comportamiento analógico.</p>
+<table>
+<tr><th>Ajuste</th><th>Stick derecho (ratón)</th><th>Stick izquierdo (WASD)</th></tr>
+<tr><td>Desactivado</td><td>El stick sigue la <em>velocidad</em> del ratón y se centra en cuanto el ratón se detiene.</td>
+<td>Las teclas dan un empuje completo al instante.</td></tr>
+<tr><td>Activado</td><td>El movimiento del ratón <em>desplaza</em> el stick y se queda ahí, como si sujetaras un stick real.</td>
+<td>El stick aumenta poco a poco mientras se mantiene una tecla y vuelve suavemente al soltarla.</td></tr>
+<tr><td>Fuerza</td><td>Cuánto empuja el stick el movimiento del ratón.</td><td>Lo rápido que aumenta.</td></tr>
+<tr><td>Velocidad de vuelta al centro</td><td colspan="2">Lo rápido que vuelve. 0 % = se queda donde lo dejaste.</td></tr>
+<tr><td>Zona muerta</td><td colspan="2">Los empujes más pequeños que esto se ignoran.</td></tr>
+<tr><td>Salida máx.</td><td colspan="2">Lo máximo que puede llegar el stick.</td></tr>
+</table>
+<p>Cada valor se puede arrastrar en su control o escribir en la casilla (0–100 %).</p>
+<h2 id="favorites">Favoritos</h2>
+<p>Los ajustes que más cambias, en una ventana pequeña.</p>
+<ol>
+<li>Pulsa <strong>★ Favoritos</strong> (bajo Opciones avanzadas en la ventana principal). Arriba, <em>Tu configuración</em>: los siete ajustes que deciden cómo se siente el apuntado, cadera y ADS lado a lado. Ratón → stick: velocidad de giro, velocidad de apuntado (cm/360), máximo en el juego en, curva del juego, zona muerta del juego, suavizado, ADS separado y una comprobación del DPI del ratón. Stick del mando: ADS separado, velocidad, zona muerta, curva, borde exterior, antizona muerta, invertir X / Y.</li>
+<li>Debajo, <em>Más favoritos</em>: solo lo que marcaste, agrupado por stick, Normal y ADS.</li>
+</ol>
+<ul>
+<li>Favoritos y Opciones avanzadas editan los mismos ajustes: un cambio en uno se ve en el otro y se aplica al momento, incluso durante la asignación. Usa Archivo › Guardar para conservarlo.</li>
+<li>Un grupo ADS indica <em>Sin usar</em> hasta que se marca Ajustes ADS aparte para ese stick.</li>
+<li>Tu elección de favoritos se guarda en este PC (no forma parte de los archivos ni de los códigos de configuración).</li>
+</ul>
+<h2 id="assistant">Asistente</h2>
+<p>Describe un problema con tus palabras y recibe sugerencias para tus ajustes actuales. Ábrelo con <strong>Preguntar al asistente</strong> (debajo de Favoritos en la ventana principal) o <strong>Studio › Asistente…</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd>).</p>
+<ol>
+<li>Escribe qué falla, por ejemplo <em>«mi puntería se acelera cuando muevo en horizontal»</em>, <em>«va con retraso»</em> o <em>«la cámara sigue girando cuando paro»</em>, y pulsa <strong>Preguntar</strong>. O haz clic en uno de los problemas habituales que muestra.</li>
+<li>Explica las causas habituales y luego revisa tu perfil activo: la curva del stick derecho, el suavizado, los cm/360, los tiempos de mantener y de vuelta, los ajustes de los sticks del mando, etc. Cada cosa que encuentra dice dónde está el ajuste; <strong>Muéstramelo</strong> abre las Opciones avanzadas justo ahí.</li>
+<li><strong>Aplicar</strong> hace el cambio sugerido al momento, como si lo cambiaras a mano (en directo en el PC o en la placa). Pruébalo en el juego; <strong>Deshacer</strong> devuelve el valor anterior.</li>
+</ol>
+<ul>
+<li>Funciona sin conexión y en todos los idiomas de la aplicación. Conoce los problemas habituales: aceleraciones, demasiado rápido o lento, puntería que tiembla, retraso, deriva, tirones, movimientos pequeños ignorados, horizontal frente a vertical, teclas de movimiento lentas, el juego no reacciona, la placa no aparece y guardar.</li>
+<li>Los cambios aplicados son ediciones como cualquier otra: usa Archivo › Guardar para conservarlos.</li>
+<li>Algunas causas están en el propio juego (su curva de respuesta, la aceleración de la mirada o el impulso de giro); el asistente te dice qué buscar allí.</li>
+</ul>
+<h2 id="behaviors">Comportamientos</h2>
+<p>Cada asignación tiene un <strong>nombre</strong> opcional (p. ej. «Saltar intro»), un <strong>Cuándo</strong> y un <strong>Hacer</strong>. Ajústalos en Avanzado › Comportamientos, en las <em>Opciones…</em> del clic derecho de un botón o en las <em>Opciones…</em> de una asignación adicional. Los nombres aparecen en las etiquetas del mando.</p>
+<table>
+<tr><th>Cuándo</th><th>Significado</th></tr>
+<tr><td>Pulsar</td><td>Se activa con cada pulsación.</td></tr>
+<tr><td>Doble pulsación</td><td>Se activa solo con la 2.ª pulsación dentro del intervalo de doble pulsación (300 ms por defecto).</td></tr>
+<tr><td>Mantener (pulsación larga)</td><td>Se activa cuando la tecla se ha mantenido durante el tiempo de mantener (400 ms por defecto). Un toque rápido no hace nada.</td></tr>
+<tr><td>Alternar</td><td>La primera pulsación lo activa y la siguiente lo desactiva.</td></tr>
+</table>
+<table>
+<tr><th>Hacer</th><th>Significado</th></tr>
+<tr><td>Normal</td><td>El botón se mantiene mientras la asignación está activa: lo que dure tu tecla, o mientras esté activado.</td></tr>
+<tr><td>Mantener un tiempo</td><td>El botón se queda pulsado durante el tiempo de mantener (p. ej. 500 ms), incluso tras un toque rápido.</td></tr>
+<tr><td>Doble toque</td><td>El botón se pulsa dos veces (duración del toque y separación ajustables).</td></tr>
+</table>
+<h3>Ejemplos</h3>
+<ul>
+<li><kbd>G</kbd> → X, <em>Pulsar</em> + <em>Mantener un tiempo</em> 500 ms: toca G y X se mantiene medio segundo.</li>
+<li><kbd>G</kbd> → X, <em>Pulsar</em> + <em>Doble toque</em>: toca G una vez y X se pulsa dos veces.</li>
+<li><kbd>G</kbd> → X, <em>Doble pulsación</em> + <em>Normal</em>: solo un doble toque rápido de G pulsa X.</li>
+<li><kbd>G</kbd> → X, <em>Mantener</em> 400 ms + <em>Normal</em>: mantén G y X se pulsa tras 400 ms.</li>
+<li><kbd>G</kbd> → X, <em>Alternar</em> + <em>Normal</em>: pulsa G una vez y X se mantiene hasta que vuelvas a pulsar G.</li>
+<li><kbd>G</kbd> → LB + RB: una tecla, ambos botones superiores.</li>
+</ul>
+<p>Los tiempos se pueden arrastrar o escribir (milisegundos). Los archivos de versiones anteriores que usaban «Alternar» en Hacer se convierten automáticamente a Alternar en Cuándo.</p>
+<h3 id="variance">Variación (pruebas)</h3>
+<p>Arriba en Avanzado › Comportamientos, <strong>Variación de esperas</strong> y <strong>Variación de ángulo</strong> hacen que cada ejecución sea un poco distinta, para pruebas automáticas largas. Cada vez que algo se ejecuta, sus valores se eligen al azar de nuevo:</p>
+<ul>
+<li><strong>Variación de esperas</strong> (porcentaje): cada tiempo se alarga o acorta hasta esa proporción. 20 % en una espera de 150 ms la hace durar entre 120 y 180 ms. Cubre esperas, pulsaciones, trayectorias y los tiempos de mantener, toque y pausa de los comportamientos.</li>
+<li><strong>Variación de ángulo</strong> (grados): cada empuje del stick gira hasta ese número de grados en cualquier sentido. 2,5° en un empuje de 180° lo deja entre 177,5° y 182,5° (una trayectoria entera gira junta).</li>
+</ul>
+<p>Se aplica a los comportamientos, pasos de botón y reproducción continua del perfil, en la app y en la placa. 0 = exacto, como antes.</p>
+<p>Cada asignación (en su fila aquí), los pasos de cada botón y cada reproducción continua tienen su propia casilla <strong>Variación</strong>: desmárcala para mantener esa exacta mientras el resto varía.</p>
+<h2 id="steps">Pasos de botones</h2>
+<p>Cualquier botón puede ejecutar una lista de pasos al pulsarlo. Elige el botón en Avanzado › Pasos de botones (o haz clic derecho en él → <em>Opciones…</em>), elige cómo se ejecuta y luego haz clic en los tipos de paso para añadirlos y editar sus valores.</p>
+<div class="figure">
+<svg aria-label="Brújula de ángulos" height="180" role="img" viewbox="0 0 180 180" width="180">
+<circle cx="90" cy="90" fill="#1c1f24" r="64" stroke="#363c45" stroke-width="2"></circle>
+<line stroke="#7aa2ff" stroke-width="3" x1="90" x2="90" y1="90" y2="140"></line>
+<circle cx="90" cy="140" fill="#7aa2ff" r="6"></circle>
+<circle cx="90" cy="90" fill="#8c939d" r="4"></circle>
+<g fill="#e7e9ec" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle">
+<text x="90" y="18">0° up</text>
+<text x="158" y="94">90°</text>
+<text x="90" y="174">180° down</text>
+<text x="20" y="94">270°</text>
+</g>
+</svg>
+<div>
+<table>
+<tr><th>Paso</th><th>Valores</th></tr>
+<tr><td>Pulsar botones</td><td>Uno o varios botones o gatillos pulsados a la vez durante un tiempo (80 ms por defecto). El siguiente paso empieza tras la pulsación.</td></tr>
+<tr><td>Empuje de stick</td><td>Qué stick, ángulo 0–360° (0 arriba, 90 derecha, 180 abajo, 270 izquierda), fuerza 0–100 % en pasos de 0,1 (0 nada, 100 empuje completo). <strong>Modo</strong>: <em>Absoluto</em> (predeterminado) fuerza el stick exactamente a esa posición, haga lo que haga el ratón o el stick, hasta el siguiente paso de stick o el final; <em>Relativo</em> suma el empuje a lo que ya hace el stick (los empujes relativos se acumulan). Ambos se detienen en cuanto sueltas el botón, también con <em>Una pulsación</em> (sus pulsaciones de botón terminan igualmente), salvo que <em>Soltar detiene los empujes del stick</em> esté desmarcado para ese botón. Señala el ángulo en el círculo (arrastra dentro; Mayús ajusta a 15°) o escríbelo.</td></tr>
+<tr><td>Esperar</td><td>Milisegundos antes del siguiente paso.</td></tr>
+</table>
+</div>
+</div>
+<table>
+<tr><th>Ejecución</th><th>Significado</th></tr>
+<tr><td>Una pulsación</td><td>Se ejecuta una vez cada vez que se pulsa el botón.</td></tr>
+<tr><td>Mientras se mantiene</td><td>Se repite mientras se mantiene el botón y se detiene en cuanto se suelta.</td></tr>
+<tr><td>Alternar</td><td>Una pulsación empieza a repetir y la siguiente lo detiene.</td></tr>
+</table>
+<p>Las pulsaciones se suman a tus botones normales, y los empujes de stick a tu movimiento de ratón / WASD. Usa ↑ ↓ para reordenar y ✕ para quitar.</p>
+<div class="tip"><strong>Ejemplos:</strong> RT, Mientras se mantiene: <em>Empuje de stick</em> stick derecho 180° al 7 %, luego <em>Esperar</em> 300 ms, para un empuje suave hacia abajo mientras se mantiene RT. O Y, Una pulsación: <em>Pulsar</em> A, <em>Esperar</em> 200 ms, <em>Pulsar</em> A, para confirmar un menú dos veces con un solo botón.</div>
+<h2 id="continuous">Reproducción continua</h2>
+<p>Una reproducción continua es una lista de pasos que <strong>se repite sin parar</strong> mientras la asignación está en marcha, sin necesitar ninguna tecla. Añade una con <em>+ Añadir reproducción continua</em> en Asignaciones adicionales o en Avanzado › Reproducción continua.</p>
+<ul>
+<li><strong>Pasos</strong>: los mismos que los pasos de botón: pulsar botones, esperar, empuje de stick, mantener, soltar. Tras el último paso vuelve a empezar desde el principio. La tarjeta muestra cuánto dura una vuelta.</li>
+<li><strong>Se reproduce</strong>: <em>Siempre</em>, <em>Solo fuera de ADS</em> o <em>Solo en ADS</em> (mientras se mantiene LT). ADS existe cuando <em>Ajustes ADS aparte</em> está activado en Stick derecho › ADS; si no, una secuencia «solo en ADS» no se reproduce.</li>
+<li><strong>Activado</strong> la activa o desactiva. Cada perfil tiene sus propias reproducciones continuas, así que cambiar de perfil es otra forma de iniciar o detener una. La tecla rápida la pausa como todo lo demás.</li>
+<li>Ponle nombre a cada una para distinguirlas.</li>
+</ul>
+<div class="tip"><strong>Ejemplo:</strong> <em>Pulsar</em> B + X 80 ms, <em>Esperar</em> 300 ms, <em>Pulsar</em> X 80 ms, <em>Esperar</em> 200 ms. Se repite cada 660 ms mientras la asignación esté en marcha.</div>
+<h2 id="recordings">Grabaciones</h2>
+<p>La página <strong>Grabaciones</strong> graba lo que haces en la placa y lo guarda como una grabación editable; luego cualquier botón puede reproducirla.</p>
+<ol>
+<li>Elige el <strong>botón de grabación</strong> (cualquier botón del mando: A, RT…). La config va a la placa mientras editas; guárdala en la placa para conservarla.</li>
+<li><strong>Mantén</strong> ese botón para grabar y juega como siempre: pulsaciones, cuánto esperaste, movimientos de stick y sus ángulos. <strong>Suéltalo</strong> para parar. El botón de grabación nunca llega al juego (salvo que lo marques) y nunca se graba.</li>
+<li>La grabación aparece sola en la lista (Recordings en tu carpeta Documentos). Elígela para ver sus pasos y cambiar cualquier valor: tiempos de pulsación, esperas, ángulos (en el círculo o escritos), fuerzas.</li>
+<li>Para reproducirla, asígnale un botón: haz clic en la salida de la asignación y elígela en <em>Grabaciones</em>. En la asignación (Avanzado › Comportamientos, o sus <em>Opciones…</em>) elige cómo se reproduce: <em>Reproducir una vez</em> (hasta el final, aunque sueltes), <em>Reproducir mientras se mantiene</em> (se detiene y vuelve al inicio en cuanto sueltas), <em>Bucle mientras se mantiene</em> o <em>Alternar</em>. Con <em>Sumar a mis movimientos de stick</em> (activado por defecto) sus movimientos de stick se suman a los tuyos, así todos tus botones y sticks siguen funcionando mientras se reproduce; desactivado, toma el control de los sticks.</li>
+</ol>
+<ul>
+<li><strong>Los movimientos de stick se convierten en</strong>: empujes de stick editables uno a uno (<em>Detalle del stick</em>: fino, normal, grueso), o un movimiento de stick exacto por stick.</li>
+<li><strong>Grabación más larga</strong>: la grabación se detiene sola tras este tiempo; suelta y vuelve a pulsar para una nueva.</li>
+<li>Los cambios en una grabación llegan a todos los botones que la reproducen (envía la config a la placa para conservarlos).</li>
+</ul>
+<h2 id="polling">Frecuencia de sondeo</h2>
+<p>Avanzado › General › <strong>Frecuencia de sondeo</strong> fija cada cuánto se actualiza el mando virtual: 125, 250, 500 o 1000 (predeterminado) veces por segundo, común a todos los perfiles. 1000 Hz reacciona más rápido; si Genius Mapper usa demasiada CPU en tu PC, bájala a 500 o 250. Windows entrega el movimiento del ratón a las apps en segundo plano unas 125 veces por segundo, así que las frecuencias altas benefician sobre todo a los botones.</p>
+<h2 id="hybrid">Mando + ratón</h2>
+<p><strong>Mando</strong> (fila superior, <em>La placa lee</em>): el mando conectado a la placa solo, reasignado: botones, sticks, gatillos, comportamientos, pasos de botones, juego continuo, la forma del stick. Un ratón o teclado en la placa no hace nada en este modo; sus asignaciones se quedan en la configuración para <em>Ratón y mando</em>. En la página para el móvil es <em>Solo mando</em>.</p>
+<p>Mitad mando, mitad ratón: sujeta el mando con la mano izquierda para el stick izquierdo, LT/LB y la cruceta, y apunta con el ratón en la derecha. Los juegos ven un solo mando (Xbox 360 o DS4). Útil cuando el pulgar derecho no puede o no debe hacer el trabajo, o para apuntar con ratón en un juego que solo admite mando.</p>
+<ol>
+<li>Haz clic en <strong>Mando + ratón</strong> arriba. Elige el <strong>Mando</strong> y el <strong>Ratón</strong> (y su DPI) en la misma fila.</li>
+<li>Pulsa Iniciar. El ratón mueve el stick derecho; el mando funciona como siempre.</li>
+</ol>
+<table>
+<tr><th>Parte</th><th>Hace</th></tr>
+<tr><td>Mando</td><td>Cada botón, el stick izquierdo y los gatillos, pasados tal cual. Reasigna cualquiera como en el modo <a href="#controller-remap">Mando</a>. Las zonas muertas y los ajustes de gatillos están en Opciones avanzadas › Mando.</td></tr>
+<tr><td>Movimiento del ratón</td><td>El stick derecho, con los mismos ajustes que en ratón y teclado: sensibilidad (cm/360), curva, suavizado, ADS, salida del stick (Opciones avanzadas › Stick derecho, o haz clic en el stick derecho). La ADS también se activa al apretar el LT del mando.</td></tr>
+<tr><td>Botones del ratón y rueda</td><td>Cualquier botón, con comportamientos y pasos de botones. Por defecto: clic izquierdo RT, clic derecho LT, clic central clic del stick derecho, atrás B, adelante A, rueda arriba Y, rueda abajo X. Haz clic en un botón del dibujo y luego haz clic o desplaza la rueda dentro del recuadro para cambiarlo.</td></tr>
+<tr><td>Stick derecho del mando</td><td>Sigue funcionando y se suma al ratón, salvo que desmarques <em>el stick derecho del mando también funciona</em> (clic derecho en el stick derecho, u Opciones avanzadas › Stick derecho › Principal), para que no se pueda tocar sin querer.</td></tr>
+<tr><td>Desactivar partes</td><td>Clic derecho en el stick izquierdo para <em>El stick izquierdo del mando funciona</em>, en LT / RT para <em>L2 del mando funciona</em>…, en el stick derecho para <em>El ratón mueve el stick derecho</em>. <em>Borrar</em> en cualquiera de ellos lo deja completamente vacío (consulta <a href="#right-click">Menú del clic derecho</a>).</td></tr>
+</table>
+<p>Cada perfil guarda sus propias asignaciones de Mando + ratón, separadas de las de Mando y de Ratón y teclado, así que cambiar de modo nunca las mezcla.</p>
+<p><strong>En la placa</strong> (Genius Mapper USB, firmware 1.2.0): elige <em>Mando + ratón</em> en el desplegable junto al estado de la placa y conecta un mando con cable y un ratón al hub de la placa. La placa lee mandos con protocolo Xbox 360 (la mayoría de GameSir, Flydigi, 8BitDo… en modo X-input), Xbox One / Series, DualShock 4, DualSense y otros mandos USB. Asigna botones pulsándolos en el mando. Los combos del mando (pausa, cambio de perfil) también funcionan en la placa, y la vibración del juego va al mando (Xbox 360, Xbox One / Series, DualShock 4, DualSense). Con dos placas, la vibración necesita el segundo cable: GP4 de la placa del mando a GP5 de la placa de entrada.</p>
+<div class="tip"><strong>Consejo:</strong> ajusta la velocidad de giro con Calibrar (Opciones avanzadas › Stick derecho) para que el cm/360 del ratón sea exacto, y luego usa Favoritos para la sensibilidad y el suavizado que más retocas.</div>
+<h2 id="controller-sticks">Sticks y gatillos</h2>
+<p>Opciones avanzadas › <strong>Mando</strong>, o haz clic en un stick del dibujo. La vista en directo muestra tu stick en gris y lo que recibe el juego en color, también con la asignación detenida.</p>
+<table>
+<tr><th>Ajuste</th><th>Qué hace</th></tr>
+<tr><td>Zona muerta interior</td><td>Los empujes más pequeños que esto se ignoran. Súbela si un stick se desvía solo.</td></tr>
+<tr><td>Zona muerta exterior</td><td>Salida completa un poco antes del borde, para sticks que nunca llegan del todo.</td></tr>
+<tr><td>Anti-zona muerta</td><td>La salida empieza en este valor, para saltar la zona muerta propia del juego (sin zona muerta al empezar a empujar).</td></tr>
+<tr><td>Velocidad</td><td>Multiplica la salida (100 % = sin cambios, hasta 300 %). Siempre limitada a un empuje completo.</td></tr>
+<tr><td>Curva</td><td>El mismo editor de curva que el del ratón: inicio lento para precisión, inicio rápido para giros veloces.</td></tr>
+<tr><td>Invertir X / Y</td><td>Invierte la dirección de un stick.</td></tr>
+<tr><td>Intercambiar sticks</td><td>El stick izquierdo mueve el stick derecho virtual, y al revés.</td></tr>
+<tr><td>ADS (LT mantenido)</td><td>Ajustes del stick derecho aparte mientras LT se aprieta más de la mitad, p. ej. más lentos para apuntar con la mira.</td></tr>
+<tr><td>Zona muerta, exterior y anti de gatillos</td><td>La misma idea para LT y RT.</td></tr>
+<tr><td>Gatillo sensible</td><td>0 = analógico. Si no, el gatillo se pulsa a fondo en cuanto supera este recorrido.</td></tr>
+</table>
+<p>Las zonas muertas se miden sobre la distancia de empuje, no por eje, así que las diagonales siguen siendo suaves.</p>
+<h2 id="controller-tester">Probador de mando</h2>
+<p>Dispositivos › <strong>Probador de mando…</strong> (placa por USB). Dos mandos lado a lado: a la izquierda el mando conectado a la placa tal cual, a la derecha lo que recibe la consola / el PC después de tu asignación. Asigna A a B, pulsa A: A se ilumina a la izquierda y B a la derecha. Los sticks, los gatillos y todos los botones se ven en directo. Asignar un mando necesita la placa en Mando + ratón; la ventana ofrece el cambio.</p>
+<p><strong>Circularidad:</strong> pulsa <em>Probar la circularidad</em> bajo un stick y gira el stick despacio por su borde dos o tres veces. El contorno muestra hasta dónde llega en cada dirección, y el <strong>error medio</strong> dice cuánto se aleja de un círculo perfecto que llega al borde: 0 % es un círculo, unos 14,6 % un cuadrado (las diagonales llegan al máximo de X y de Y). Pon un <em>Objetivo</em>: el resultado muestra ✓ a menos de medio punto.</p>
+<table>
+<tr><th>Bajo</th><th>Qué hace</th></tr>
+<tr><td>Un stick de entrada: <em>Usar como alcance de este mando</em></td><td>Guarda la medida en el perfil. La placa divide el stick por ella, para que un empuje completo llegue al borde en todas las direcciones, sea cual sea la forma del mando. <em>Olvidar</em> vuelve al stick tal cual.</td></tr>
+<tr><td>Un stick de salida: <em>Forma de salida</em></td><td>El error medio que debe tener el stick de salida a empuje completo, de 0 % (un círculo) a unos 14,6 % (un cuadrado). Prueba el stick de salida y marca ese número. Con ADS activado, el stick derecho tiene su propia forma mientras se mantiene LT. También en la página para el móvil (Sticks y ADS › Mando, Avanzado).</td></tr>
+</table>
+<p>Para el resultado más exacto, mide primero el stick de entrada y guarda su alcance, luego ajusta la forma de salida. La forma se aplica a todo el stick de salida, así que los pasos de stick y el ratón en ese stick también la siguen.</p>
+<h2 id="controller-combos">Combos de pausa y de perfil</h2>
+<p>Con un mando no necesitas el teclado: mantén el primer botón de un combo y luego pulsa el resto.</p>
+<ul>
+<li><strong>Pausa</strong>: <em>Guide + Back</em> por defecto. Haz clic en la casilla Pausa de abajo para cambiarlo.</li>
+<li><strong>Perfiles</strong>: <em>Guide + cruceta ↑ → ↓ ←</em> cambian a los perfiles 1–4 por defecto. Haz clic derecho en un perfil › <em>Tecla de cambio y combo del mando…</em> para cambiar uno; la elección Una pulsación / Doble pulsación / Mantener / Alternar también se aplica al combo.</li>
+<li>El primer botón de un combo (Guide) no se envía al juego mientras lo mantienes. Suéltalo sin pulsar nada más y se envía como un toque rápido, así que sigue funcionando por sí solo.</li>
+<li>Los combos deben ser de 2 o 3 botones, y cada uno solo puede hacer una cosa.</li>
+</ul>
+<h2 id="usb">La placa GeniusMapper</h2>
+<p>Tu ratón, teclado o mando se conectan a los puertos USB de la placa. El USB-C de la placa va a la consola o al PC, que ve un mando normal (Xbox, DualSense) o un teclado y un ratón: mira la página Salida. La placa ejecuta tu configuración por sí misma, así que nada tiene que ejecutarse en el PC mientras juegas, y el ratón y el teclado nunca llegan al PC.</p>
+<p>La placa también tiene Bluetooth, Wi-Fi y un puerto Ethernet (cable de red). Se usan para editar desde la app sin cable, para la página del móvil, para las actualizaciones de firmware y para PlayStation Remote Play.</p>
+<h2 id="usb-modes">Emparejar: mantén View + Menu</h2>
+<p>Para dejar fuera a extraños, un móvil o un PC tiene que emparejarse una vez con la placa antes de poder cambiar nada por Bluetooth, Wi-Fi o Ethernet. El USB es de confianza y nunca necesita emparejar.</p>
+<ol class="steps">
+<li>Abre la página del móvil, o conéctate desde la app por Bluetooth o por la red. Dice que la placa aún no está emparejada.</li>
+<li>En el mando conectado a la placa, mantén <strong>View + Menu</strong> (Share + Options en un mando PlayStation) durante 3 segundos. La luz de la placa parpadea en azul: el emparejamiento está abierto 2 minutos.</li>
+<li>El móvil o la app se empareja solo y recuerda la placa. No tendrás que hacerlo otra vez.</li>
+</ol>
+<p><strong>¿No hay mando en la placa?</strong> Conecta la placa a la app por USB: Conexión › Página del móvil muestra el código de emparejamiento de la placa, que puedes escribir en el móvil. O en la página del móvil, toca <em>Use a key on the board's keyboard</em> y pulsa la tecla F que indica en el teclado conectado a la placa.</p>
+<h3 id="usb-bluetooth">Editar por Bluetooth</h3>
+<p>La placa se puede editar por Bluetooth mientras funciona como mando: Conexión › <em>Bluetooth</em> lista las placas cercanas como <em>GeniusMapper BT</em>, con la intensidad de la señal (la última que usaste está seleccionada). Elige una y pulsa <em>Conectar</em>; la primera vez, <a href="#usb-modes">emparéjala</a>. La placa solo necesita alimentación, no el cable al PC. Cada asignación nueva se envía en una sola ráfaga corta y funciona en unas centésimas de segundo. Lo rápido que sea depende del <em>intervalo de conexión</em> Bluetooth que elija el PC: las placas y la app (Windows 11) piden el corto, 7,5–15 ms; el registro de la placa muestra lo que eligió el PC. Guardar una configuración completa en una ranura lo envía todo y tarda un poco más.</p>
+<h2 id="usb-slots">Guardar en la placa</h2>
+<p><strong>Guardar en la placa</strong> (arriba a la derecha) pone en la placa la configuración que estás editando. La placa guarda hasta 15 configuraciones y ejecuta la predeterminada (★) cada vez que arranca. La página <strong>Almacenamiento de la placa</strong> las lista: carga una en la app, hazla predeterminada, haz copias de seguridad o bórralas. Las configuraciones guardadas se mantienen tras las actualizaciones de firmware.</p>
+<h2 id="usb-devices">Dispositivos en la placa</h2>
+<p><strong>Herramientas › Detectar dispositivos</strong> (<kbd>Ctrl</kbd>+<kbd>D</kbd>, o el botón <em>Detectar dispositivos</em>) es donde averiguas qué dispositivo de la placa es cuál. Pulsa una tecla, haz clic o mueve un ratón, o pulsa un botón de mando en cualquier dispositivo conectado a la placa, y la ventana muestra:</p>
+<ul>
+<li><strong>Fue</strong>: el dispositivo, lo que pulsaste (y si era una tecla, el ratón o el mando), lo que informa el dispositivo, su ID USB y puerto del hub, y el nombre que se da a sí mismo.</li>
+<li><strong>Es un</strong> Automático / Ratón / Teclado / Ambos: muchos ratones también se declaran como teclado (un ratón Logitech, la mayoría de ratones gaming: la parte extra lleva teclas de macro), y los receptores inalámbricos declaran ambos. Automático decide por el nombre («… Mouse» es un ratón, «… Keyboard» un teclado, un receptor ambos); elige Ratón o Teclado para corregir uno que aparece dos veces. Las listas Ratón y Teclado de arriba lo siguen.</li>
+<li><strong>Usar como mi ratón / Usar como mi teclado</strong>: solo ese dispositivo controla el mando (igual que las casillas Ratón / Teclado de arriba). Si el elegido no está conectado, sirve cualquier dispositivo.</li>
+<li><strong>Tu nombre</strong>: llama a un dispositivo como quieras («Ratón del escritorio»); todas las listas lo usan.</li>
+<li><strong>Conectado a la placa</strong>: cada dispositivo, con una luz que parpadea cuando se usa.</li>
+</ul>
+<p><strong>Nombres</strong>: cada dispositivo muestra el nombre que se da a sí mismo (por ejemplo <em>Logitech G502 HERO Gaming Mouse</em>). Cuando solo dice algo genérico, como <em>USB Receiver</em> o <em>Gaming Mouse</em>, el nombre sale de la lista pública de ID USB incluida con la app (<em>Logitech Lightspeed Receiver</em>). Un receptor inalámbrico da su propio nombre, no el del ratón o teclado emparejado con él. Ponle a cualquier dispositivo tu propio nombre en Detectar dispositivos.</p>
+<p>En <em>Ratón y mando</em>, la fila superior muestra el <strong>Mando</strong> conectado a la placa en lugar de la casilla del teclado. <strong>Placa…</strong> es para la propia placa: conexión, salida, las 5 ranuras guardadas, el firmware y su registro.</p>
+<h2 id="board-devices">Página Dispositivos</h2>
+<p>Lo que está conectado al hub de la placa, ordenado en <strong>Ratones</strong>, <strong>Teclados</strong> y
+<strong>Mandos</strong>. Un receptor de teclado y ratón (Logitech, Razer…) aparece en las dos listas. <em>Usar:</em>
+elige el ratón y el teclado que manejan el mando (<em>Cualquiera</em> = todos). Herramientas: <strong>Detectar
+dispositivos</strong> (pulsa algo para ver qué dispositivo es, renombrarlo, decir qué es), <strong>Frecuencias de
+sondeo</strong>, <strong>Mapa de dispositivos</strong>, <strong>Restablecer dispositivos USB</strong>.</p>
+<h2 id="kbm-output">Salida teclado + ratón</h2>
+<p>Para juegos que solo admiten teclado y ratón (Minecraft Java…): en la
+página <strong>Salida</strong> elige <strong>Teclado + ratón</strong>. La placa se reinicia y el PC ve un teclado y un
+ratón USB normales en lugar de un mando. Lo que tu configuración hace con el mando se convierte en teclas:</p>
+<ul>
+<li>Cada botón, gatillo y dirección del stick pulsa hasta dos teclas, botones del ratón o pasos de la rueda (un
+      paso se repite mientras lo mantienes, para la barra de objetos).</li>
+<li>Un stick mueve el ratón: <em>Velocidad del ratón</em> (por segundo, stick al máximo), <em>Zona muerta del
+      stick</em> y <em>Curva de respuesta</em> (más alto = puntería más fina cerca del centro). El <em>Punto de
+      pulsación</em> es cuánto se mueve un stick o gatillo antes de pulsar su tecla.</li>
+<li><em>Partir de</em> rellena las teclas con una distribución: Minecraft (Java), Shooter (WASD) o nada.</li>
+<li>Un teclado o ratón conectado a la placa también funciona como tal (se puede desactivar).</li>
+</ul>
+<p>Lo más rápido: <strong>Preparar esta configuración para Minecraft</strong> (página Salida) la pasa a Mando + ratón con las teclas de Minecraft y el stick derecho para mirar; luego guárdala en la placa. Las teclas se guardan con la configuración, así que cada configuración puede tener las suyas.</p>
+<h2 id="connection">Página Conexión</h2>
+<ul>
+<li><strong>USB</strong>: conecta el USB-C principal de la placa a este PC. La placa sigue siendo un mando y la app se conecta a su lado, así que puedes editar mientras juegas. <em>Puerto USB</em> está en Automático; si elige el equivocado, elige el puerto de la placa en la lista (marcado con ✓).</li>
+<li><strong>Bluetooth</strong>: sin cable. La placa aparece como <em>GeniusMapper BT</em>. Con <em>Conectar por Bluetooth al abrir Genius Mapper</em> la app se reconecta sola.</li>
+<li><strong>Wi-Fi y Ethernet</strong>: cuando la placa está en tu red doméstica (un cable al router, o tu Wi-Fi), la app y la página del móvil la alcanzan por ahí.</li>
+<li><strong>Emparejar</strong>: Bluetooth, Wi-Fi y Ethernet necesitan emparejar la placa una vez. Mira <a href="#usb-modes">Emparejar</a>.</li>
+<li><strong>Página del móvil</strong>: el Wi-Fi propio de la placa, unirse a tu red doméstica y el código de emparejamiento. Mira <a href="#phone-page">Página del móvil</a> más abajo.</li>
+<li><strong>Actualizaciones de firmware…</strong>: ver <a href="#firmware">Actualizaciones de firmware</a> más abajo.</li>
+</ul>
+<h2 id="phone-page">Página para el móvil: ajustes desde el móvil, sin PC</h2>
+<p>La placa sirve su propia página de ajustes para móviles y tabletas, para que los jugadores de consola y cualquiera sin PC puedan cambiar su configuración desde el sofá. Edita las mismas configuraciones que esta app. Nada que instalar.</p>
+<ol>
+<li>Conecta la placa a la consola (o a un cargador).</li>
+<li>En el teléfono, abre <strong>http://geniusmapper.local</strong>. Funciona cuando el teléfono está en la misma red que la placa: un cable de red de la placa al router, o la placa en tu Wi-Fi.</li>
+<li>¿Sin cable ni Wi-Fi configurado? Únete al Wi-Fi de la placa <strong>GeniusMapper-XXXX</strong> (contraseña <strong>geniusmapper</strong>, la página te pide cambiarla). La página se abre sola.</li>
+<li>La primera vez, mantén <strong>View + Menu</strong> en el mando conectado a la placa durante 3 segundos. El teléfono se empareja solo y lo recuerda.</li>
+</ol>
+<p>Si <strong>geniusmapper.local</strong> no se abre (algunos Android antiguos), prueba <strong>http://geniusmapper</strong>, o usa el Wi-Fi de la placa. Para poner la placa en tu Wi-Fi: en la página, <em>Todos los ajustes › Wi-Fi y esta página › Unirse a una red</em> (o aquí, Conexión › <em>Unirse a una red…</em>). Puedes apagar el Wi-Fi de la placa más tarde en el mismo sitio; si la placa no puede unirse a tu red durante un minuto, su propio Wi-Fi vuelve solo para que nunca te quedes sin acceso.</p>
+<table>
+<tr><th>En la página</th><th>Qué contiene</th></tr>
+<tr><td>☰ Menú (arriba a la izquierda)</td><td>Inicio, Puntería, Sticks y ADS, Botones y comportamientos, Pasos de botones y juego continuo. Las mismas secciones son también pestañas bajo la barra superior, para pasar de una a otra en cualquier momento.</td></tr>
+<tr><td>⚙ Ajustes (arriba a la derecha)</td><td>General (rueda del ratón, tecla de pausa, teclas de perfil), Configuraciones en la placa, Salida, Wi-Fi, Remote Play, Aspecto, Acerca de, y lo que solo está en la aplicación de PC.</td></tr>
+<tr><td>Guardar (arriba en el centro)</td><td>Aparece en cuanto se cambia algo, en cada sección, y guarda en la placa.</td></tr>
+<tr><td>Inicio</td><td>Lo que está conectado a la placa (con nombres como en la aplicación: «ratón Logitech», «mando DualSense»), lo que ve la consola / el PC, el nombre de la configuración y sus perfiles, y tus ★ favoritos.</td></tr>
+<tr><td>Puntería</td><td>DPI del ratón, velocidad de puntería y curva, suavizado.</td></tr>
+<tr><td>Sticks y ADS</td><td>ADS, sticks derecho e izquierdo, y en Avanzado el modo analógico, la salida de los sticks, los filtros y el mando. Cada grupo se despliega por separado, para no llenar la pantalla del móvil.</td></tr>
+<tr><td>Botones y comportamientos</td><td>Cada botón del mando con su icono (letras de Xbox o formas de PlayStation), las teclas que lo pulsan y cómo: normal, doble pulsación, mantener para activar, alternar, toque que mantiene, toque doble. Pulsa la tecla en el teclado o ratón de la placa para elegirla, o búscala en una lista.</td></tr>
+<tr><td>Pasos de botón y juego continuo</td><td>Pasos que se ejecutan al pulsar un botón, y bucles que se reproducen siempre, solo fuera de ADS o solo en ADS.</td></tr>
+</table>
+<h3 id="phone-simple">Una página simple: Básico, ✎ y ?</h3>
+<ul>
+<li><strong>Básico / Avanzado</strong> (arriba en cada sección): Básico muestra los ajustes de siempre, Avanzado todo.</li>
+<li><strong>?</strong> junto al nombre de un ajuste muestra qué significa, en pocas palabras. La página se mantiene corta: los detalles están en esta guía.</li>
+<li><strong>✎</strong> (arriba a la derecha de un cuadro) abre sus opciones extra, por ejemplo añadir o quitar perfiles, o cambiar lo que la placa lee y envía. Tócalo otra vez para plegarlas.</li>
+<li>Los <strong>favoritos</strong> empiezan plegados: toca para abrir. Los favoritos de mando solo aparecen cuando hay un mando conectado a la placa.</li>
+<li>Los <strong>botones</strong> muestran símbolos (letras de Xbox o formas de PlayStation), y las direcciones del stick muestran qué las mueve: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> y el ratón con ratón y teclado, el stick con un mando. <em>+ Asignación adicional</em> añade otra tecla: elígela de la lista, o simplemente púlsala en el teclado, ratón o mando de la placa.</li>
+<li>Los <strong>pasos de botón</strong> pueden tener un nombre («Recargar», «Tiro en salto») en lugar de Paso 1, Paso 2. El nombre se guarda en la configuración, así que la app y la página muestran lo mismo.</li>
+<li>Cada número tiene <strong>−</strong> y <strong>+</strong> (mantén pulsado para repetir) y una casilla para escribir el valor exacto.</li>
+<li>Los cambios se aplican en la placa al momento; <strong>Guardar</strong> los mantiene tras reiniciar.</li>
+<li>Toca <strong>★</strong> junto a un ajuste para ponerlo en el inicio: solo aparece lo que marcas. Los favoritos, el aspecto y Básico / Avanzado se guardan en la placa, así que todos los móviles ven lo mismo.</li>
+<li>La página siempre muestra la configuración que usa la placa: la que esta aplicación guardó allí, o la predeterminada si la placa aún no tiene ninguna. Si cambia desde la aplicación mientras la página está abierta, la página la carga sola (o pregunta, si tienes cambios sin guardar en la página). Igual al revés: cuando esta aplicación se conecta a la placa y su configuración se cambió en la página, la aplicación la abre (o pregunta, si tienes cambios sin guardar en la aplicación).</li>
+<li>Solo en la aplicación de PC: el asistente de IA, las grabaciones, las actualizaciones de firmware, los archivos de diagnóstico, la herramienta de frecuencia de sondeo, los códigos y archivos de configuración, las combinaciones del mando, las teclas de la salida teclado + ratón y el probador de mando.</li>
+<li>Las contraseñas nunca vuelven: la placa guarda para sí la contraseña del Wi-Fi y el inicio de sesión de PlayStation, y la página solo muestra que están puestos.</li>
+<li>Una página a la vez: abrirla en un segundo móvil sustituye al primero. Cuando la aplicación del PC está conectada, la placa es suya y la página espera.</li>
+<li>Cualquiera en el punto de acceso o en tu red de casa puede abrir la página: mantén en secreto la contraseña del punto de acceso.</li>
+<li>La página está en inglés por ahora.</li>
+<li>Para apagar el Wi-Fi por completo (sin punto de acceso, red doméstica, página ni Remote Play): en la página, <em>Wi-Fi and this page › Turn Wi-Fi off</em>, o aquí, Conexión › <em>Apagar el Wi-Fi</em>. La placa se reinicia una vez. Vuelve a encenderlo aquí o por Bluetooth. Un cable de red al router sigue funcionando.</li>
+</ul>
+<h2 id="firmware">Actualizaciones de firmware</h2>
+<p>Conexión › <strong>Actualizaciones de firmware…</strong> lista los firmwares de la placa publicados en GitHub o en un enlace e instala cualquiera, más nuevo o más antiguo, directamente desde la app.</p>
+<ul>
+<li><strong>De dónde viene el firmware</strong>: un <em>propietario/repositorio</em> de GitHub (sus releases) o un enlace a una lista de firmwares (<code>.json</code>). <em>Comprobar</em> lista las versiones para el chip de esta placa; la que usa está marcada, ↑ más nueva, ↓ más antigua.</li>
+<li><strong>Instalar esta versión</strong>: la app la descarga, la comprueba y la envía por la conexión que uses (USB, Bluetooth o Wi-Fi). La placa la comprueba de nuevo, se reinicia con ella y vuelve sola al firmware anterior si la nueva no arranca bien. Tus ranuras y ajustes se conservan.</li>
+<li><strong>Instalar desde un archivo…</strong>: un archivo de firmware que tengas. El firmware se llama por ejemplo <code>GM_0.26.8_beta</code>: <em>beta</em> es para pruebas, <em>prod</em> es la versión final. Usa el archivo <code>_UPDATE.bin</code> (conserva tus ajustes) o <code>_app.bin</code>.</li>
+<li><strong>Flasheo completo por la UART…</strong>: solo para una placa que ya no puede actualizarse sola. Usa el archivo <code>_FULL.bin</code>, que borra la placa: sus configuraciones y su certificado, que hay que volver a poner.</li>
+<li>La placa solo acepta firmware firmado por GeniusMapper, así que un archivo modificado se rechaza.</li>
+<li><em>Avisarme cuando salga un firmware más reciente</em>: se comprueba cada vez que se conecta la placa; una línea en la barra de estado lo indica.</li>
+</ul>
+<h2 id="usb-calibrate">Velocidad de giro en la placa</h2>
+<p>Medir la velocidad de giro abre una versión para la placa: elige una <em>tecla de calibración</em> y un tiempo de empuje, guarda en la placa, y luego en el juego pulsa la tecla de calibración. La placa empuja el stick derecho a fondo a la derecha (el LED parpadea en cian) durante ese tiempo. Cuenta las vueltas e introdúcelas.</p>
+<h2 id="usb-led">Colores del LED</h2>
+<table>
+<tr><td>Rojo, verde, azul</td><td>Arranque (prueba del LED)</td></tr>
+<tr><td>Verde</td><td>Funciona como mando (breve parpadeo apagado cada 2 s)</td></tr>
+<tr><td>Blanco</td><td>Funciona como teclado + ratón</td></tr>
+<tr><td>Destello blanco / magenta</td><td>Tecla / ratón usado</td></tr>
+<tr><td>Destello del color del perfil</td><td>Perfil cambiado (1 verde, 2 azul, 3 magenta, 4 amarillo, 5 cian…)</td></tr>
+<tr><td>Ámbar, parpadeo lento</td><td>En pausa (tecla rápida de pausa)</td></tr>
+<tr><td>Cian, parpadeo rápido</td><td>Empuje de calibración</td></tr>
+<tr><td>Naranja</td><td>No se encontró teclado ni ratón</td></tr>
+<tr><td>Amarillo</td><td>El PC no está leyendo el mando</td></tr>
+<tr><td>Azul</td><td>Aún no conectada al PC</td></tr>
+<tr><td>Rojo parpadeando</td><td>PC en suspensión</td></tr>
+<tr><td>3 parpadeos rojos al arrancar</td><td>No se pudo usar la configuración guardada; se ejecuta la predeterminada</td></tr>
+<tr><td>Azul, parpadeo rápido</td><td>El emparejamiento está abierto (tras mantener View + Menu)</td></tr>
+<tr><td>Naranja, parpadeo rápido</td><td>Se acaba de desconectar un teclado, ratón o mando</td></tr>
+<tr><td>Morado</td><td>Esperando a la app (actualización de firmware o reparación; breve parpadeo apagado cuando la app está conectada)</td></tr>
+</table>
+<h2 id="remote-play">PlayStation Remote Play</h2>
+<p>La placa puede jugar en una PS5 a través de tu red doméstica. Se conecta a la PS5 como lo hace la app PS Remote Play, así que la PS5 ve un DualSense y todos los juegos de PS5 funcionan. No se conecta nada a la PS5, y tu partida nunca pasa por internet: solo el inicio de sesión, una vez. La parte Remote Play de la placa se llama <strong>GMRP</strong>.</p>
+<div class="note"><strong>Antes de empezar, en la PS5:</strong>
+<ul>
+<li>Ajustes › Sistema › Juego remoto › activa <em>Habilitar Juego remoto</em>.</li>
+<li>Para despertar la PS5 del modo de reposo: Ajustes › Sistema › Ahorro de energía › Funciones disponibles en el modo de reposo › activa <em>Permanecer conectado a Internet</em> y <em>Habilitar encendido de PS5 desde la red</em>.</li>
+<li>La PS5 y la placa deben estar en la misma red doméstica.</li>
+</ul></div>
+<p>Configúralo una vez, desde la app (página Remote Play, placa conectada a este PC por USB) o desde un móvil (página del móvil › ⚙ Ajustes › Remote Play). Ambos tienen los mismos cuatro pasos:</p>
+<ol class="steps">
+<li><strong>Red</strong>: un cable de red del puerto Ethernet de la placa a tu router es lo más estable y funciona en cuanto se conecta. O usa <em>Wi-Fi</em>: la placa necesita la red de 2,4 GHz (la app rellena la red y la contraseña de este PC).</li>
+<li><strong>Iniciar sesión en PlayStation</strong>: se abre la página de inicio de sesión de Sony. Inicia sesión con la cuenta con la que juegas. Llegas a una página casi en blanco que dice «redirect»: copia su dirección completa y pégala (la app la lee sola). La placa solo guarda el ID de tu cuenta, nunca tu contraseña.</li>
+<li><strong>Encontrar tu PS5</strong>: la placa busca PS5 en la red, encendidas o en reposo. ¿No la encuentra? Revisa los ajustes de la PS5 de arriba, o escribe su dirección (PS5: Ajustes › Red › Ver estado de la conexión).</li>
+<li><strong>Vincular</strong>: en la PS5, Ajustes › Sistema › Juego remoto › <em>Vincular dispositivo</em> muestra un código de 8 cifras. Escríbelo y pulsa <em>Vincular</em>.</li>
+</ol>
+<p>Listo. Desde entonces, siempre que la placa tenga alimentación (basta un cargador USB), despierta la PS5 y se conecta sola. <em>Despertar la PS5</em> lo hace al momento.</p>
+<ul>
+<li><strong>Lo que recibe la PS5</strong>: el mando conectado a la placa tal cual, o tu asignación (ratón, teclado, mando reasignado).</li>
+<li><strong>Perfiles</strong>: cada perfil de Remote Play tiene su propia cuenta de PlayStation y su propia vinculación, por ejemplo uno por miembro de la familia. Vincula cada uno una vez.</li>
+<li>La vibración de la PS5 va al mando de la placa.</li>
+<li>Solo puede funcionar un Remote Play a la vez: cierra la app PS Remote Play en un móvil o PC.</li>
+<li><em>Olvidar la vinculación</em> quita el enlace con la PS5. Necesitarás un código nuevo para vincular otra vez.</li>
+<li>¿Va a tirones o se corta? Usa el cable Ethernet, o acerca el router. El registro de la placa (Diagnóstico) muestra cada paso de GMRP.</li>
+</ul>
+<h2 id="studio">Studio</h2>
+<p>El menú <strong>Studio</strong> reúne los asistentes y las herramientas creativas: <strong>Asistente…</strong>, <strong>Asistente IA (local)…</strong>, <strong>GM Assist…</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>) y <strong>Pattern Designer…</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>). Se abren en su propia ventana y siguen tu tema.</p>
+<h3 id="gm-assist">GM Assist</h3>
+<p>GM Assist vigila la imagen del juego (una capturadora, la pantalla o capturas guardadas). Cuando algo que capturaste vuelve a aparecer, un icono de arma o una palabra, carga el patrón vinculado y tu botón de juego lo reproduce. Habla con la placa por el cable serie (CH340); el registro de la placa en la app se pausa mientras GM Assist está abierto.</p>
+<ol>
+<li><strong>Picture</strong>: elige la fuente y pulsa <strong>Preview</strong>.</li>
+<li><strong>Setups</strong>: pulsa <strong>Add setup</strong> y arrastra su zona de búsqueda sobre la imagen: donde aparecerá el objetivo. Indica cuándo mirar (una tecla como RMB, o siempre) y el botón de juego.</li>
+<li><strong>Targets</strong>: arrastra un recuadro de captura alrededor del objetivo y pulsa <strong>Capture target</strong>. Vincula su .pattern con <strong>Browse…</strong>, o crea uno con <strong>Design…</strong>.</li>
+<li><strong>Pruébalo</strong> con <strong>Scan now</strong> y luego pulsa <strong>Start assist</strong>. <strong>STOP everything</strong> o <kbd>Esc</kbd> lo detiene al instante.</li>
+</ol>
+<ul>
+<li><strong>Active mode</strong> oculta los ajustes y muestra solo Start, STOP y lo que está armado, en letra grande.</li>
+<li>Tus setups e imágenes se guardan en Documentos › Genius Mapper › GM Assist. Si vienes del antiguo GM Assist separado: <strong>Save kit…</strong> allí y luego <strong>Load kit…</strong> aquí.</li>
+<li>Leer palabras requiere Tesseract instalado en el PC. Las imágenes funcionan sin él.</li>
+</ul>
+<h3 id="pattern-designer">Pattern Designer</h3>
+<p>Crea un patrón: un recorrido de movimientos con tiempos, para el ratón o un stick. GM Assist y GM Studio lo reproducen. Los patrones se guardan en Documentos › Genius Mapper › Patterns.</p>
+<ul>
+<li><strong>Click points</strong>: haz clic en cada punto en orden, en el recuadro o sobre una imagen (<strong>Picture…</strong>), como un patrón de retroceso en puntos.</li>
+<li><strong>Tiempos</strong>: una cadencia de disparo en RPM (600 RPM = 100 ms entre puntos) o una espera en ms. Se conservan los decimales: 810 RPM son 74,074 ms.</li>
+<li><strong>Pasos</strong>: cada paso se puede escribir con exactitud, con decimales. La placa recibe cuentas y milisegundos enteros, y las fracciones sobrantes pasan al paso siguiente, así el patrón completo cae exacto.</li>
+<li><strong>Sticks</strong>: elige Left stick o Right stick. El recuadro muestra el círculo del stick: su borde es un empuje completo, con el ángulo alrededor (0° = arriba). Cada paso es donde se mantiene el stick; la tabla muestra su ángulo y empuje, y se puede escribir cualquiera de los dos. El stick se suelta al final salvo que desmarques la casilla.</li>
+<li><strong>Save .pattern…</strong> para GM Assist, <strong>Save .gms…</strong> para GM Script, <strong>Save .txt…</strong> para líneas dx,dy,espera. <strong>Open…</strong> edita uno guardado.</li>
+</ul>
+<h3 id="draw-pattern">Dibujar la forma</h3>
+<p>Para quien no puede acertar con precisión en puntos pequeños, por ejemplo con temblor: dibuja la forma aproximada y deja que la app coloque los puntos.</p>
+<ol>
+<li>Pulsa <strong>Draw the shape</strong> y dibuja en el recuadro. Levantar la mano por accidente simplemente continúa la línea; <strong>Undo stroke</strong> quita la última parte.</li>
+<li>Ajusta <strong>Points</strong> (por ejemplo 35) y la cadencia de disparo (por ejemplo 600 RPM).</li>
+<li><strong>Steady my line</strong> suaviza una línea temblorosa antes de colocar los puntos (0 = exactamente como se dibujó).</li>
+<li><strong>Spacing</strong>: <em>Random along the line</em> coloca cada punto en algún lugar de su propia parte de la línea, en orden; <em>Even</em> los reparte por igual.</li>
+<li>Pulsa <strong>Generate</strong>. Cambia la cantidad y los puntos se colocan de nuevo; <strong>New random spots</strong> los vuelve a colocar en la misma línea. Ajusta cualquier paso en la tabla y guarda.</li>
+</ol>
+<h2 id="diagnostics">Diagnóstico y el registro de la placa</h2>
+<p><strong>Recursos de la placa</strong> (CPU, memoria, almacenamiento, temperatura), <strong>Sondeo y
+respuesta</strong>, <strong>Restablecer dispositivos USB</strong>. <strong>Leer el registro de la placa</strong>
+muestra lo que vio la placa. Cada línea tiene un nivel (<strong>E</strong> error, <strong>W</strong> aviso,
+<strong>I</strong> info) y una categoría: HUB (el hub y su puerto), DEV (dispositivos conectados y desconectados),
+INPUT (lectura de dispositivos), SYNC (tiempos), WATCH (las comprobaciones de la placa), HEALTH (resúmenes), OUTPUT,
+APP, BT, STORE, SYS, USB. Elige un nivel y una categoría, o busca, para ver solo lo que te interesa; <em>Copiar</em> y
+<em>Guardar…</em> para enviarlo. <em>Esta app</em>: sus registros, tu carpeta de archivos, la autoprueba.</p>
+<h2 id="logs">Registros</h2>
+<p>El registro está desactivado por defecto. En <strong>Herramientas › Registros</strong>:</p>
+<ul>
+<li><strong>Registrar errores</strong>: errores más iniciar / detener / pausa, suficiente para la mayoría de problemas.</li>
+<li><strong>Registrar también pulsaciones y eventos</strong>: además cada pulsación de tecla y botón y cada cambio de botón del mando. Actívalo solo mientras reproduces un problema.</li>
+<li><strong>Abrir carpeta de registros</strong>: abre <code>Documents\Genius Mapper\Logs</code>.</li>
+<li><strong>Abrir carpeta de mis archivos</strong>: abre <code>Documents\Genius Mapper</code> (configuraciones, grabaciones, fondos).</li>
+</ul>
+<p>El registro actual es <code>genius_mapper.log</code> (texto sin formato). Al llegar a 2 MB se comprime a <code>.gz</code> (unas 10× más pequeño) y empieza uno nuevo. Solo se guardan los 4 archivos comprimidos más recientes, así que la carpeta se queda por debajo de unos 10 MB.</p>
+<h2 id="share-logs">Compartir registros con soporte</h2>
+<p>Cuando algo falla, un registro nos muestra lo que vio la placa. Activa el registro, haz que pase el problema y envía el registro por correo. El archivo nunca supera los 5 MB, así que pasa por cualquier correo.</p>
+<ol class="steps">
+<li>Abre <strong>Acerca de › Registros</strong> (en la app, o en la página del móvil).</li>
+<li>Activa <strong>Registro</strong>. La placa sigue registrando, incluso tras reiniciarse, hasta que lo apagues.</li>
+<li>Juega hasta que vuelva a pasar el problema.</li>
+<li>Toca <strong>Compartir</strong> en un móvil, o <strong>Enviar registros por correo</strong> en la app. En un móvil, elige tu app de correo: el archivo ya va adjunto. Envíalo a <strong>laib.fab@gmail.com</strong> (la página tiene un botón para copiar la dirección). En la app, el correo se abre con la dirección y el asunto rellenos: arrastra el archivo desde la carpeta que se abre al correo.</li>
+<li>Apaga <strong>Registro</strong> cuando termines.</li>
+</ol>
+<p>El asunto lleva el ID de tu placa y su firmware, para que sepamos qué placa es. El archivo contiene el registro de la placa, lo que tiene conectado y cómo está configurada (y el registro de la app, desde el PC). Nunca contiene contraseñas. <em>Copiar</em> pone el mismo informe en el portapapeles.</p>
+<h2 id="troubleshooting">Solución de problemas</h2>
+<table>
+<tr><th>Problema</th><th>Prueba esto</th></tr>
+<tr><td>El stick derecho no se mueve</td><td>Comprueba el selector de ratón: puede que el ratón elegido no sea el que usas, o que se haya desconectado (la línea de estado avisa). Prueba <em>Cualquier ratón</em>.</td></tr>
+<tr><td>El stick derecho cae hacia el centro mientras te mueves</td><td>Sube <em>Mantener durante las pausas</em> (Avanzado › Stick derecho › Principal), p. ej. a 60–80 ms.</td></tr>
+<tr><td>El stick derecho llega una y otra vez al empuje completo</td><td>Sube el valor de cm/360 (más lento) o baja la <em>Salida máx.</em> Observa los valores x / y en directo mientras te mueves.</td></tr>
+<tr><td>Una vuelta completa no coincide con el valor de cm/360</td><td>Comprueba el DPI en la ventana principal y luego ejecuta <em>Calibrar…</em> para esta app. Usa la curva Lineal; las demás cambian la sensación a propósito.</td></tr>
+<tr><td>Los movimientos pequeños del ratón no hacen nada</td><td>La app ignora los empujes pequeños del stick (su propia zona muerta). Baja el valor de cm/360 o elige una curva con un inicio más rápido.</td></tr>
+<tr><td>El stick tiembla</td><td>Elige un suavizado más estable (Equilibrado, Estable o Adaptativo · preciso); consulta <a href="#smoothing">El suavizado en detalle</a>.</td></tr>
+<tr><td>El stick va con retraso</td><td>Prueba Suavizado › Adaptativo · preciso o Kalman · rápido (consulta <a href="#smoothing">El suavizado en detalle</a>); comprueba que la frecuencia de sondeo sea de al menos 250 Hz.</td></tr>
+<tr><td>La página del móvil no se abre</td><td>El móvil debe estar en la misma red que la placa. Prueba <strong>http://geniusmapper</strong>, o únete al Wi-Fi de la placa <strong>GeniusMapper-XXXX</strong> (contraseña geniusmapper): la página se abre sola.</td></tr>
+<tr><td>«No emparejado» en el móvil o por Bluetooth</td><td>Mantén <strong>View + Menu</strong> en el mando de la placa durante 3 segundos. Mira <a href="#usb-modes">Emparejar</a>.</td></tr>
+<tr><td>Remote Play no encuentra la PS5</td><td>La PS5 debe estar encendida, o en reposo con <em>Permanecer conectado a Internet</em> activado, y en la misma red. O escribe su dirección. Mira <a href="#remote-play">PlayStation Remote Play</a>.</td></tr>
+<tr><td>El stick se desvía</td><td>Sube su zona muerta interior (Avanzado › Mando).</td></tr>
+<tr><td>Sin vibración</td><td>Marca Vibración y luego Detener e Iniciar. Algunos mandos solo vibran por USB.</td></tr>
+<tr><td>El botón de grabación no hace nada</td><td>Elígelo en la página Grabaciones y luego guarda la configuración en la placa.</td></tr>
+<tr><td>Una grabación se reproduce demasiado pronto en un juego</td><td>El juego iba más lento que cuando grabaste: en la página Grabaciones, alarga la espera antes de ese paso.</td></tr>
+<tr><td>Una tecla parece atascada</td><td>Pulsa la tecla rápida dos veces (pausa, reanudar). Eso restablece todos los comportamientos.</td></tr>
+<tr><td>Otra cosa</td><td><a href="#share-logs">Compartir registros con soporte</a>: activa el registro, haz que vuelva a pasar y envía el registro.</td></tr>
+</table>
+<h2 id="limits">Conviene saber</h2>
+<ul>
+<li>El selector de teclado se guarda con el perfil, pero todos los teclados controlan el mando.</li>
+<li><strong>Un mando de entrada, un mando virtual de salida.</strong> Las teclas del teclado siguen funcionando como entradas en modo mando si las asignas.</li>
+<li>No compatible: el panel táctil de PlayStation como ratón, el giroscopio y la barra de luz.</li>
+<li>Nada tiene que ejecutarse en el PC mientras juegas: cuando tu configuración está guardada en la placa, puedes cerrar la app.</li>
+</ul>
+</main>
+<script>
+(function () {
+  const input = document.getElementById("q");
+  const box = document.getElementById("results");
+  const main = document.querySelector("main");
+  const heads = Array.from(main.querySelectorAll("h1, h2"));
+  let timer = null;
+
+  function clear() {
+    main.querySelectorAll("mark.hit").forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
+    main.normalize();
+    box.hidden = true;
+    box.innerHTML = "";
+  }
+
+  function sectionOf(node) {
+    let title = "Guía de Genius Mapper";
+    for (const h of heads) {
+      if (h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) title = h.textContent;
+      else break;
+    }
+    return title;
+  }
+
+  function escapeHtml(t) {
+    return t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function search(query) {
+    clear();
+    const q = query.trim();
+    if (q.length < 2) return;
+    const lower = q.toLowerCase();
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const p = n.parentElement;
+        if (!p || p.closest("svg, script, style")) return NodeFilter.FILTER_REJECT;
+        return n.nodeValue.toLowerCase().includes(lower) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const hits = [];
+    for (const node of nodes) {
+      const text = node.nodeValue, low = text.toLowerCase(), frag = document.createDocumentFragment();
+      let i = 0, at;
+      while ((at = low.indexOf(lower, i)) !== -1) {
+        frag.append(text.slice(i, at));
+        const mark = document.createElement("mark");
+        mark.className = "hit";
+        mark.textContent = text.slice(at, at + q.length);
+        mark.dataset.n = hits.length;
+        frag.append(mark);
+        hits.push({ mark, before: text.slice(Math.max(0, at - 40), at), word: text.slice(at, at + q.length),
+                    after: text.slice(at + q.length, at + q.length + 50) });
+        i = at + q.length;
+      }
+      frag.append(text.slice(i));
+      node.replaceWith(frag);
+    }
+    box.hidden = false;
+    if (!hits.length) {
+      box.innerHTML = '<div class="count">Sin resultados para "' + escapeHtml(q) + '"</div>';
+      return;
+    }
+    const shown = hits.slice(0, 40);
+    let html = '<div class="count">' + hits.length + " resultado" + (hits.length === 1 ? "" : "s") +
+               (hits.length > shown.length ? ", se muestran los " + shown.length + " primeros" : "") + "</div>";
+    for (const h of shown) {
+      html += '<a href="#" data-n="' + h.mark.dataset.n + '"><b>' + escapeHtml(sectionOf(h.mark)) + "</b><span>" +
+              (h.before.length >= 40 ? "…" : "") + escapeHtml(h.before) + "<mark>" + escapeHtml(h.word) +
+              "</mark>" + escapeHtml(h.after) + (h.after.length >= 50 ? "…" : "") + "</span></a>";
+    }
+    box.innerHTML = html;
+  }
+
+  box.addEventListener("click", e => {
+    const a = e.target.closest("a[data-n]");
+    if (!a) return;
+    e.preventDefault();
+    main.querySelectorAll("mark.hit.current").forEach(m => m.classList.remove("current"));
+    const mark = main.querySelector('mark.hit[data-n="' + a.dataset.n + '"]');
+    if (mark) {
+      mark.classList.add("current");
+      mark.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+  input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => search(input.value), 120); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Escape") { input.value = ""; clear(); }
+    if (e.key === "Enter") { const first = box.querySelector("a[data-n]"); if (first) first.click(); }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+  });
+})();
+</script>
+</body>
+</html>

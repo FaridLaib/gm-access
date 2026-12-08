@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genius Mapper Guide</title>
+<style>
+  :root {
+    --bg: #10141b; --panel: #161c25; --raised: #1e2631; --border: #2c3644;
+    --text: #e6ebf2; --muted: #8a96a8; --accent: #7aa2ff; --warn: #f0b44c; --danger: #f0645a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  nav { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; overflow-y: auto;
+        background: var(--panel); border-right: 1px solid var(--border); padding: 24px 16px; }
+  nav .brand { font-size: 18px; font-weight: 700; margin: 0 8px 4px; }
+  nav .sub { color: var(--muted); font-size: 12px; margin: 0 8px 20px; }
+  nav a { display: block; color: var(--muted); text-decoration: none; padding: 5px 8px;
+          border-radius: 6px; font-size: 14px; }
+  nav a:hover { color: var(--text); background: var(--raised); }
+  nav .group { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1px;
+               text-transform: uppercase; margin: 18px 8px 6px; }
+  main { margin-left: 250px; padding: 40px 56px 80px; max-width: 980px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 48px 0 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  h3 { font-size: 16px; margin: 24px 0 8px; }
+  p, li { color: #cfd3d8; }
+  .lead { color: var(--muted); font-size: 16px; margin-bottom: 28px; }
+  code, kbd { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; }
+  kbd { background: var(--raised); border: 1px solid var(--border); border-bottom-width: 2px;
+        border-radius: 4px; padding: 1px 6px; color: var(--text); }
+  code { background: var(--raised); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+        padding: 12px 16px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  .note, .tip, .warn { border-radius: 8px; padding: 12px 16px; margin: 16px 0; border: 1px solid; }
+  .tip { background: #16203a; border-color: #3d5a9e; }
+  .note { background: var(--panel); border-color: var(--border); }
+  .warn { background: #2c2416; border-color: var(--warn); }
+  .tip strong { color: var(--accent); } .warn strong { color: var(--warn); }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 40px; margin: 12px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px;
+        border-radius: 50%; background: var(--accent); color: #0d1117; font-weight: 700;
+        display: grid; place-items: center; font-size: 13px; }
+  .figure { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .search { margin: 0 4px 14px; position: relative; }
+  .search input { width: 100%; padding: 8px 10px 8px 32px; border-radius: 8px; border: 1px solid var(--border);
+                  background: var(--raised); color: var(--text); font: inherit; font-size: 14px; outline: none; }
+  .search input:focus { border-color: var(--accent); }
+  .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
+  .results { margin: 0 4px 14px; }
+  .results .count { color: var(--muted); font-size: 12px; margin: 0 4px 6px; }
+  .results a { display: block; padding: 6px 8px; border-radius: 6px; margin-bottom: 2px; }
+  .results a b { display: block; color: var(--text); font-size: 13px; font-weight: 600; }
+  .results a span { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+  .results a span mark { background: none; color: var(--accent); font-weight: 600; }
+  mark.hit { background: rgba(122, 162, 255, .28); color: inherit; border-radius: 3px; padding: 0 1px; }
+  mark.hit.current { background: var(--warn); color: #10141b; }
+  main a { color: var(--accent); }
+  /* right-to-left languages (Arabic): the sidebar and everything that hangs off an edge swap sides */
+  [dir=rtl] nav { left: auto; right: 0; border-right: none; border-left: 1px solid var(--border); }
+  [dir=rtl] main { margin-left: 0; margin-right: 250px; }
+  [dir=rtl] th, [dir=rtl] td { text-align: right; }
+  [dir=rtl] .steps li { padding-left: 0; padding-right: 40px; }
+  [dir=rtl] .steps li::before { left: auto; right: 0; }
+  [dir=rtl] .search input { padding: 8px 32px 8px 10px; }
+  [dir=rtl] .search svg { left: auto; right: 10px; }
+  [dir=rtl] body { font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
+  [dir=rtl] strong, [dir=rtl] em, [dir=rtl] code { unicode-bidi: plaintext; }
+  @media (max-width: 800px) {
+    nav { position: static; width: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    main { margin-left: 0; padding: 24px 20px 60px; }
+    [dir=rtl] nav { border-left: none; }
+    [dir=rtl] main { margin-right: 0; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">Genius Mapper</div>
+  <div class="sub">Mouse, keyboard or controller → the Genius Mapper board</div>
+  <div class="search">
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="#8a96a8" stroke-width="1.8"/><path d="M11 11l3.5 3.5" stroke="#8a96a8" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search the guide  ( / )" autocomplete="off" aria-label="Search the guide">
+  </div>
+  <div class="results" id="results" hidden></div>
+        <div class="group">Start here</div>
+  <a href="#what">What GeniusMapper does</a>
+  <a href="#install">Install</a>
+  <a href="#first-run">First run</a>
+  <a href="#main-window">The window and its pages</a>
+  <a href="#configurations">Configs, profiles and the board</a>
+  <a href="#storage">Board storage &amp; backups</a>
+  <div class="group">Basics</div>
+  <a href="#assigning">Assigning keys</a>
+  <a href="#right-click">Right-click menu</a>
+  <a href="#additional">Additional mappings</a>
+  <a href="#wheel">Mouse wheel &amp; side buttons</a>
+  <a href="#profiles">Profiles 1–4</a>
+  <a href="#codes">Config codes</a>
+  <a href="#hotkeys">Hotkeys</a>
+  <a href="#appearance">Appearance</a>
+  <a href="#language">Language</a>
+  <div class="group">Advanced</div>
+  <a href="#advanced">Advanced options</a>
+  <a href="#right-stick">Right stick: curve &amp; sensitivity</a>
+  <a href="#smoothing">Smoothing in detail</a>
+  <a href="#layer">ADS (hold LT)</a>
+  <a href="#stick-output">Stick output: deflection, key speed, square</a>
+  <a href="#sticks-only">Sticks only: cancel the game's deadzone and curve, raw flight stick</a>
+  <a href="#analog">Analog behavior</a>
+  <a href="#favorites">Favorites</a>
+  <a href="#assistant">Assistant</a>
+  <a href="#behaviors">Behaviors</a>
+  <a href="#steps">Button steps</a>
+  <a href="#continuous">Continuous play</a>
+  <a href="#recordings">Recordings</a>
+  <a href="#polling">Polling rate</a>
+  <div class="group">Controller input</div>
+  <a href="#hybrid">Controller + mouse</a>
+  <a href="#controller-sticks">Sticks &amp; triggers</a>
+  <a href="#controller-combos">Pause &amp; profile combos</a>
+  <a href="#controller-tester">Controller tester</a>
+  <div class="group">The GeniusMapper board</div>
+  <a href="#usb">The GeniusMapper board</a>
+  <a href="#usb-modes">Pairing: hold View + Menu</a>
+  <a href="#usb-slots">Saving to the board</a>
+  <a href="#usb-devices">Devices on the board</a>
+  <a href="#board-devices">Devices page</a>
+  <a href="#kbm-output">Keyboard + mouse output</a>
+  <a href="#connection">Connection page</a>
+  <a href="#phone-page">Phone page (no PC)</a>
+  <a href="#firmware">Firmware updates</a>
+  <a href="#usb-calibrate">Turn speed on the board</a>
+  <a href="#usb-led">LED colors</a>
+  <a href="#remote-play">PlayStation Remote Play</a>
+  <div class="group">Studio</div>
+  <a href="#studio">Studio</a>
+  <a href="#gm-assist">GM Assist</a>
+  <a href="#pattern-designer">Pattern Designer</a>
+  <a href="#draw-pattern">Draw the shape</a>
+  <div class="group">Help</div>
+  <a href="#diagnostics">Diagnostics &amp; the board log</a>
+  <a href="#logs">Logs</a>
+  <a href="#share-logs">Share logs with support</a>
+  <a href="#troubleshooting">Troubleshooting</a>
+  <a href="#limits">Good to know</a>
+</nav>
+
+<main>
+<h1>Genius Mapper guide</h1>
+<p class="lead">GeniusMapper lets you play any game your way. Plug a mouse, keyboard or controller into the GeniusMapper board, and the board turns it into the controller the console or PC expects. The board does all the work: no drivers, and nothing has to run on the PC while you play.</p>
+
+<h2 id="what">What GeniusMapper does</h2>
+<ul>
+  <li><strong>The board</strong> sits between your devices and the console or PC. It reads your mouse, keyboard or
+      controller and sends a controller (Xbox, DualSense) or a keyboard and mouse.</li>
+  <li><strong>The app</strong> (this program, on a Windows PC) is where you set everything up: which key presses which
+      button, how fast the aim turns, profiles, and more. You save your setup to the board, and the board keeps it.</li>
+  <li><strong>The phone page</strong> is a small settings page served by the board itself. Open
+      <strong>http://geniusmapper.local</strong> on a phone or tablet to change your setup without a PC.</li>
+  <li><strong>PlayStation Remote Play</strong>: the board can also play on a PS5 over your home network, with no
+      cable to the PS5.</li>
+</ul>
+<div class="tip"><strong>Keep it simple:</strong> the app and the phone page show only the everyday settings
+(<em>Basic</em>). Switch to <em>Advanced</em> to see everything. Tap the small <strong>?</strong> next to any setting
+to see what it means: every explanation lives in this guide.</div>
+
+<h2 id="install">Install</h2>
+<ol class="steps">
+  <li>Unzip <strong>GeniusMapper-&lt;version&gt;-portable.zip</strong> anywhere and run <strong>GeniusMapper.exe</strong>,
+      or run the setup for a Start menu entry. Windows may say <em>Windows protected your PC</em> because the app isn't
+      signed: click <em>More info › Run anyway</em>.</li>
+  <li>No drivers are needed: the board does the mapping and shows up as a normal controller.</li>
+  <li>Your configs and backups are kept in <strong>Documents\Genius Mapper</strong> (Diagnostics › Open my files
+      folder) and stay there if you uninstall. <strong>Diagnostics › Run self-test</strong> checks the app.</li>
+</ol>
+
+<h2 id="first-run">First run</h2>
+<ol class="steps">
+  <li>Plug your mouse and keyboard (or controller) into the board's hub, and the board's USB-C into the PC or
+      console.</li>
+  <li>Open the app. Plug the board into this PC with USB, or pick it under Connection › Bluetooth
+      (it shows up as <em>GeniusMapper BT</em>). The light at the top turns green when it's connected.</li>
+  <li>The first time over Bluetooth or the network, the app asks you to pair: hold <strong>View + Menu</strong> on
+      the controller plugged into the board for 3 seconds (no controller? see <a href="#usb-modes">Pairing</a>).
+      USB never needs pairing.</li>
+  <li>On the <strong>Mapping</strong> page, click a button on the drawing and press the key you want for it on the
+      board's keyboard. Your edits run on the board right away: try them.</li>
+  <li>Click <strong>Save to the board</strong> (top right). The board keeps this config as its default and runs it
+      every time it starts. Closing and reopening the app while the board stays on brings back the config you had
+      open; after the board restarts (unplugged, power cut), its default opens.</li>
+  <li>Save it on the PC too (<strong>Configs › Save</strong>) so you can come back to it.</li>
+</ol>
+
+<h2 id="main-window">The window and its pages</h2>
+<p>On top: the config you're editing (a dot • means unsaved changes), the board's light (green = connected; click it
+for the Connection page) and <strong>Save to the board</strong>. On the left, one page per subject:</p>
+<table>
+  <tr><th>Page</th><th>What's there</th></tr>
+  <tr><td><strong id="mapping">Mapping</strong></td><td>What the board reads (mouse &amp; keyboard, mouse &amp; gamepad),
+      the mouse's DPI and the pause key; the controller drawing with Additional mappings, Advanced options, Favorites and
+      the assistant; this config's profiles at the bottom.</td></tr>
+  <tr><td><strong>Configs</strong></td><td>New, open, save, save as, duplicate, rename and delete configs on this PC;
+      config codes; make the current config the board's default.</td></tr>
+  <tr><td><strong>Board storage</strong></td><td>The configs saved on the board, the default (★), backups.</td></tr>
+  <tr><td><strong>Output</strong></td><td>What the PC or console sees: Xbox, keyboard + mouse, DualSense, or passthrough
+      (matches the controller plugged in).</td></tr>
+  <tr><td><strong>Devices</strong></td><td>What's plugged into the board, under Mice, Keyboards and Controllers;
+      which mouse and keyboard drive the controller; polling rates.</td></tr>
+  <tr><td><strong>Connection</strong></td><td>USB, Bluetooth, Wi-Fi or Ethernet; pairing; the phone page; firmware.</td></tr>
+  <tr><td><strong>Diagnostics</strong></td><td>Board resources, polling and response, the board log with filters, Reset
+      USB devices, the app's logs.</td></tr>
+  <tr><td><strong>Remote Play</strong></td><td>Play on a PS5 over your home network.</td></tr>
+  <tr><td><strong>Settings</strong></td><td>Theme, controller drawing, background, language, hotkeys, favorites; under
+      General, notes when you hit the turn ceiling (off by default).</td></tr>
+  <tr><td><strong id="about">About</strong></td><td>The app's version and build number, the board's firmware (or the last
+      one seen when it isn't plugged in), <em>Copy version info</em> for bug reports, and <em>Logs</em> to
+      <a href="#share-logs">share logs</a>. Also Help › About.</td></tr>
+  <tr><td><strong id="guide-page">Guide</strong></td><td>Right after About: opens this guide, or jumps straight to a
+      topic (getting started, the phone page, Remote Play, sharing logs, troubleshooting). Also Help › User guide
+      (<kbd>F12</kbd>).</td></tr>
+</table>
+<p>The small <strong>?</strong> buttons open this guide at the matching section: the app keeps its screens short
+and the explanations are here. <strong>Go</strong> menu:
+<kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>Ctrl</kbd>+<kbd>9</kbd> jump to the pages.</p>
+
+<h2 id="assigning">Assigning keys</h2>
+<p>Click any button or trigger on the controller, then press a key, click a mouse button or scroll
+inside the dashed box. <em>Clear</em> removes it; <em>Cancel</em> keeps the old one.</p>
+<ul>
+  <li><strong>Left stick</strong>: click it to set the four direction keys and the stick click.</li>
+  <li><strong>Right stick</strong>: click it to set the stick click, with shortcuts to its curve and
+      analog settings.</li>
+  <li>A button, trigger or stick with nothing on it shows <em>Not set</em>.</li>
+</ul>
+<p>You can't assign the hotkey or a profile switch key to a button, since they're reserved.</p>
+
+<h2 id="right-click">Right-click menu</h2>
+<table>
+  <tr><th>Item</th><th>What it does</th></tr>
+  <tr><td>Edit…</td><td>Change the main key for this button (same as left-click).</td></tr>
+  <tr><td>Copy / Paste</td><td>Copy a button's mappings, behaviors and steps, then right-click another
+      button and Paste to give it the same setup.</td></tr>
+  <tr><td>Clear</td><td>Remove everything mapped to this button. On <strong>LT / RT</strong> (L2 / R2) with a
+      controller, the controller's own trigger is turned off too, so the trigger is really empty.</td></tr>
+  <tr><td>Controller's LT works</td><td>(LT / RT, with a controller) tick to have the controller's own trigger
+      press it again, untick to turn it off.</td></tr>
+  <tr><td>Options…</td><td>Every input that presses this button with its name and behavior (press,
+      double press, hold, toggle; hold for a time, double tap), plus its button steps.</td></tr>
+</table>
+<p>Right-click a <strong>stick</strong> for:</p>
+<table>
+  <tr><th>Item</th><th>What it does</th></tr>
+  <tr><td>Clear left stick / Clear right stick</td><td>Nothing moves the stick any more: its direction keys
+      are removed, and so is whatever else moved it (the mouse on the right stick, the controller's own stick).
+      The stick click is kept. The label shows <em>Not set</em>.</td></tr>
+  <tr><td>Mouse moves the right stick</td><td>(Mouse &amp; keyboard, Controller + mouse) on by default; untick it
+      to take the mouse off the stick, tick it to bring it back after a Clear.</td></tr>
+  <tr><td>Controller's left stick works / right stick works (too)</td><td>(With a controller) the controller's own
+      stick moves the virtual one. Untick to turn it off, e.g. to use only the D-pad, or so it can't be bumped.</td></tr>
+  <tr><td>Activate analog behavior</td><td>And its settings (see <a href="#analog">Analog behavior</a>).</td></tr>
+  <tr><td>Edit stick click / Stick click options</td><td>The stick's click button.</td></tr>
+</table>
+
+<h2 id="additional">Additional mappings</h2>
+<p>One button can have many inputs, and one input can press many buttons.</p>
+<ul>
+  <li><strong>Extra key for a button</strong>: <kbd>F</kbd> already presses X and you want <kbd>G</kbd> to
+      press X too. Click <em>Add additional mapping</em> → <em>+ Add mapping</em> → press <kbd>G</kbd> → tick X.</li>
+  <li><strong>Combo</strong>: tick several controls, e.g. LB and RB, and one key presses both together.</li>
+  <li>Each row's <em>Options…</em> lets you <strong>name</strong> the mapping and set its behavior
+      (see <a href="#behaviors">Behaviors</a>).</li>
+  <li><strong>+ Add continuous play</strong> creates a sequence that needs no key at all
+      (see <a href="#continuous">Continuous play</a>).</li>
+</ul>
+<p>Open them with <em>Add additional mapping</em> or <strong>Tools › Additional mappings</strong>
+(<kbd>Ctrl</kbd>+<kbd>M</kbd>).</p>
+<p><strong>On the controller drawing</strong> each label shows only the first mapping. The others are behind the
+small <strong>+1</strong> badge on the label's outer corner: click it for the list, for example on RT:
+<code>RT = R2</code> on the label, and the badge shows <code>LMB → RT</code>. The list is just to look at;
+<em>Edit in Additional mappings…</em> opens the window to change them.</p>
+
+<h2 id="wheel">Mouse wheel &amp; side buttons</h2>
+<p>Side buttons (<code>Mouse4</code>, <code>Mouse5</code>), the middle button and the wheel can all be
+mapped. Each wheel notch becomes one quick tap of the mapped button (60 ms by default; change it in
+Advanced › General). Fast scrolls are queued so no notch is lost; anything more than a second behind is
+skipped so the controller never lags far behind your hand.</p>
+<div class="tip"><strong>Good uses:</strong> wheel up/down → D-pad up/down for scrolling menus, or
+LB/RB to switch tabs or rows.</div>
+
+<h2 id="profiles">Profiles 1–4</h2>
+<p>A configuration holds several <strong>profiles</strong>, shown at the bottom of the main window
+between the hotkey and Start. Each profile has its own mappings, behaviors, sensitivity, curves, ADS
+settings, analog settings, button steps and continuous play. Your mouse, keyboard, DPI, Mute, the pause
+hotkey and the polling rate are shared by all of them.</p>
+<ul>
+  <li><strong>Click a profile</strong> to switch to it, also while mapping. Everything you edit (including
+      Advanced options, whose header says which profile you're editing) applies to the selected profile.</li>
+  <li><strong>+</strong> adds a new profile or duplicates the current one (up to 8).</li>
+  <li><strong>Right-click a profile</strong> for: Rename, Switch key, Copy settings to another profile,
+      Duplicate, Generate a code for just this profile, Reset to defaults, and Delete.</li>
+</ul>
+<h3>Switch keys</h3>
+<p>Right-click a profile → <em>Switch key…</em>, pick a key and how it switches. While mapping is running:</p>
+<table>
+  <tr><th>Switch on</th><th>What happens</th></tr>
+  <tr><td>One press</td><td>Switches to that profile and stays.</td></tr>
+  <tr><td>Double press</td><td>Switches on a quick double press (within 300 ms).</td></tr>
+  <tr><td>Hold</td><td>Uses that profile only while the key is held; back to the previous one on release.</td></tr>
+  <tr><td>Toggle</td><td>Press to switch, press again to go back to the profile you came from.</td></tr>
+</table>
+<p>A switch key is used only for switching: it isn't passed to your mappings. The chip shows its key,
+e.g. <em>Profile 4 · F4</em>.</p>
+<div class="tip"><strong>Example:</strong> Profile 1 at 50.0 cm/360 for menus. Duplicate it as Profile 2,
+set 100.0 cm/360 for precise scrubbing, and give Profile 2 the switch key <kbd>F2</kbd> with
+<em>Hold</em>: hold F2 for precision, let go to return.</div>
+
+<h2 id="configurations">Configs, profiles and the board</h2>
+<ul>
+  <li>A <strong>config</strong> is everything you set up: buttons, sticks, curves, what the board reads, and its
+      profiles. It's a file on this PC (Configs page) and can be saved to the board.</li>
+  <li><strong>Profiles</strong> are variants inside one config that you switch between while playing (Normal / Sniper /
+      Driving…), with a key or a controller combo. They're the chips at the bottom of the Mapping page.</li>
+  <li>The <strong>board</strong> keeps up to 15 configs. One is the <strong>default</strong>
+      (★): the board runs it when it starts or is plugged in, so there's always one. Without a default it runs the
+      built-in one (WASD + mouse).</li>
+</ul>
+<p>Configs page: <strong>New</strong> starts from the default mapping; <strong>Open…</strong> opens a .json file;
+<strong>Save</strong> / <strong>Save as…</strong> write it (Save as is also how you export a copy);
+<strong>Duplicate</strong> saves a copy under a new name and keeps editing the copy. The list shows the configs in your
+Genius Mapper folder: double-click to open, <em>Rename…</em>, <em>Delete</em>. <strong>Save to the board as the
+default</strong> puts the current config on the board (in the slot that already has its name, or the first free one)
+and stars it.</p>
+
+<h2 id="storage">Board storage &amp; backups</h2>
+<p>Every slot on the board, with its name and when it was saved; ★ marks the default.</p>
+<table>
+  <tr><td><strong>Save current config here</strong></td><td>Into the selected slot (replaces what's there).</td></tr>
+  <tr><td><strong>Save as a new slot</strong></td><td>Into the first free slot.</td></tr>
+  <tr><td><strong>Load into the app</strong></td><td>Opens that slot for editing.</td></tr>
+  <tr><td><strong>Rename… · ★ Make default · Delete</strong></td><td>As they say.</td></tr>
+</table>
+<p>When every slot is used, the app won't save another one: delete one first, and back it up before if you want to
+keep it.</p>
+<p><strong>Backups</strong>: <em>Back up the selected slot…</em> or <em>Back up all slots…</em> writes a .json file (in
+Documents\Genius Mapper\Backups) with the configs, their names and which one is the default. <em>Restore from a
+backup…</em> puts them back, in the same slot numbers (replacing) or into free slots, on this board or another one.
+Back up before updating the firmware.</p>
+<p><strong>Switch config with a shortcut</strong> (board firmware GM-0.24.0 or newer): hold a key combination on a
+device plugged into the board — a keyboard, mouse or controller — to jump straight to a saved config while you play,
+with no PC needed once it's set. <em>Add a shortcut…</em>, press the keys (for example Alt + Shift + G, up to four
+inputs together), and pick which saved config they switch to. The board watches for the combination and loads that
+config instantly, mid-game. Pick keys a game won't otherwise use together. <em>Remove selected</em> and <em>Clear
+all</em> manage the list (up to eight shortcuts).</p>
+
+<h2 id="codes">Config codes</h2>
+<p>Share your settings as a short code of letters and digits instead of a file.</p>
+<ul>
+  <li><strong>File › Generate config code…</strong> (<kbd>Ctrl</kbd>+<kbd>G</kbd>): choose the whole
+      configuration or a single profile, then <em>Copy code</em>. Codes start with <code>GM1</code>.</li>
+  <li><strong>File › Import config code…</strong> (<kbd>Ctrl</kbd>+<kbd>I</kbd>): paste a code. A whole
+      configuration replaces all your profiles; a single profile goes into the profile you choose.</li>
+  <li>Codes only store what differs from the defaults, so a lightly customized profile is a short code;
+      more mappings and steps make it longer.</li>
+  <li>A whole-configuration code is an exact copy: mouse DPI, what the board reads, the chosen mouse and keyboard,
+      every setting, the active profile and the config's name. Only Send gamepad to host stays behind (it holds
+      another PC's address and pairing key). If the code picks a mouse or keyboard that isn't plugged into your
+      board, any one works until you choose.</li>
+  <li>Spaces, dashes and lowercase are ignored when importing, and a mistyped code is rejected instead
+      of importing something wrong. The letters I, L, O and U aren't used, to avoid mix-ups.</li>
+</ul>
+
+<h2 id="hotkeys">Hotkeys</h2>
+<p><strong>Tools › Hotkeys…</strong> lists every menu command with its keyboard shortcut. Click a shortcut and
+press the new keys to change it, the ✕ in the box to remove it, <em>Default</em> to put one back, or
+<em>Reset all to default</em>. <em>Save</em> keeps them on this PC.</p>
+<table>
+  <tr><th>Default</th><th>Command</th></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Import / Export configuration</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>G</kbd> / <kbd>Ctrl</kbd>+<kbd>I</kbd></td><td>Generate / Import config code</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd> / <kbd>Ctrl</kbd>+<kbd>2</kbd></td><td>View › Controller › Xbox / PlayStation</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> / <kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Advanced options / Additional mappings</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Detect devices / Recordings</td></tr>
+  <tr><td><kbd>F12</kbd> / <kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>User guide / Exit</td></tr>
+</table>
+<p>Two commands can't share a shortcut, and a plain letter or digit needs <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or
+<kbd>Shift</kbd> (on its own it would fire while you type a name). Shortcuts work while you edit; while mapping is
+on, the app ignores the keyboard. The mapping on/off <a href="#safety">hotkey</a> (F1) is separate: change it at
+the bottom of the main window.</p>
+
+<h2 id="appearance">Appearance</h2>
+<p><strong>View › Theme</strong> switches theme in one click. <strong>View › Appearance…</strong> has everything:</p>
+<table>
+  <tr><th>Setting</th><th>Choices</th></tr>
+  <tr><td>Theme</td><td>Neon sunset (default: the Genius Mapper logo's colors), Ink, Graphite, Classic green, Ember, Daylight (light) and High contrast.</td></tr>
+  <tr><td>Accent color</td><td>The color for selections, active buttons and highlights. Theme default, eleven presets (including Neon pink, Neon cyan and Sunset), or any custom color.</td></tr>
+  <tr><td>Controller color</td><td>The color of the controller drawing: Carbon, Stealth, Arctic, Shock blue, Pulse red, Deep pine, Volt, Sand, Neon night, or custom.</td></tr>
+  <tr><td>Background picture</td><td>Any JPG or PNG. <em>Add picture…</em> copies it into the
+      <code>Documents\Genius Mapper\Backgrounds</code> folder; every picture there shows as a thumbnail. Pictures always fill the
+      window, cropped to fit rather than stretched. <em>Opacity</em> sets how strongly it shows (5–100%);
+      panels become slightly see-through so it's visible. Also under <strong>View › Background picture</strong>.</td></tr>
+  <tr><td>Font and text size</td><td>Any font installed on your PC, or the system font; text size 11 to 18 px.</td></tr>
+</table>
+<p>Changes apply instantly and are remembered. <em>Reset to defaults</em> undoes them all.</p>
+<p><strong>View › Controller › Xbox / PlayStation</strong> (<kbd>Ctrl</kbd>+<kbd>1</kbd> / <kbd>Ctrl</kbd>+<kbd>2</kbd>)
+picks the controller drawn in the main window and its button names: LB/RB/LT/RT, Back/Start and A/B/X/Y, or
+L1/R1/L2/R2, Share/Options and ✕ ○ □ △. On the board, controller buttons in the lists use the same names.
+It's only how the app shows it: what the board is to the PC or console is set in Board… › Output.</p>
+
+<h2 id="language">Language</h2>
+<p><strong>Tools › Language</strong> switches the app between English, Français, Español and العربية. The first time,
+Genius Mapper uses your Windows language if it's one of these, otherwise English.</p>
+<ul>
+  <li>The new language is used after a restart: choose <em>Restart now</em> (you're asked to save first if
+      something changed) or <em>Later</em>.</li>
+  <li>Everything follows: menus, windows, messages, the board's lists, and this guide (Help › User guide and the
+      <strong>?</strong> buttons open it in the same language). In Arabic the windows are laid out right to left.</li>
+  <li>Key names (<kbd>Space</kbd>, <kbd>Ctrl</kbd>), controller buttons (A, LB, RT) and device names stay as they are,
+      since they're printed on the keys, buttons and boxes.</li>
+  <li>Configurations, config codes and recordings don't depend on the language: one made in French loads the
+      same in Spanish.</li>
+</ul>
+
+<h2 id="advanced">Advanced options</h2>
+<p>Open with the <em>Advanced options</em> button or <strong>Tools › Advanced options</strong>
+(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>). It's a separate
+window you can keep open while mapping; changes apply instantly.</p>
+<table>
+  <tr><th>Tab</th><th>What's there</th></tr>
+  <tr><td>Controller</td><td>(Controller input) deadzones, curve, speed and invert per stick, ADS,
+      triggers, swap sticks. See <a href="#controller-sticks">Sticks &amp; triggers</a>.</td></tr>
+  <tr><td>Right stick</td><td>Curve, sensitivity, smoothing and <a href="#stick-output">stick output</a>; ADS
+      settings for while LT is held; analog behavior.</td></tr>
+  <tr><td>Left stick</td><td><a href="#stick-output">Stick output</a> for the WASD stick (Normal, and ADS
+      while LT is held); analog behavior.</td></tr>
+  <tr><td>Behaviors</td><td>Every mapping with its name, When, Do and timings.</td></tr>
+  <tr><td>Button steps</td><td>Button presses, stick pushes and waits that run when a button is pressed.</td></tr>
+  <tr><td>Continuous play</td><td>Sequences that repeat nonstop: always, only when not in ADS, or only in ADS.</td></tr>
+  <tr><td>General</td><td>Polling rate and mouse-wheel tap length.</td></tr>
+</table>
+
+<h2 id="right-stick">Right stick: curve &amp; sensitivity</h2>
+<ul>
+  <li><strong>Sensitivity</strong> is in <strong>cm/360</strong>: how many centimeters you move the mouse
+      for one full turn in the app. <strong>Lower values are faster</strong>; the default is 50.0. Click or
+      hold − and +, or type a value. Untick <em>Same X and Y</em> for separate horizontal and vertical values.</li>
+  <li>cm/360 is exact when three things are set: your <strong>mouse DPI</strong> (main window), the
+      sensitivity, and the <strong>App turn speed</strong>: how fast the app turns with the stick pushed all
+      the way (Movement section, default 180°/s). Each app is different, so measure it once per profile with
+      <strong>Calibrate…</strong>: after a 5-second countdown the right stick is pushed fully right for a few
+      seconds; count the full turns, enter the number, and the turn speed is filled in.</li>
+  <li>Under the sensitivity you'll see the mouse speed that gives a full push. Moving faster than that
+      can't turn any faster, so for fast flicks lower the cm/360 value.</li>
+  <li><strong>Smoothing</strong>: removes jitter (small unwanted wobble) from the stick. See
+      <a href="#smoothing">Smoothing in detail</a> below for the choices, examples and what each slider does.</li>
+  <li><strong>Hold through pauses</strong> (default 40 ms): the stick holds steady between mouse reports
+      and only starts returning to center after the mouse has been still this long. Raise it if the stick
+      dips toward center while you're still moving; lower it if it feels like it lingers after you stop.</li>
+  <li><strong>Return to center</strong> (default 60 ms): how long the stick takes to ease back once the
+      mouse is at rest.</li>
+  <li><strong>Max output</strong>: the furthest the stick can go. Lower it if apps move too fast at full push.</li>
+  <li>While mapping, the <em>Live right stick</em> line under these settings shows the exact x / y values
+      being sent (from -1 to +1).</li>
+  <li><strong>Curve</strong>: drag the two round handles. Horizontal is how hard you push, vertical is
+      how far the stick actually moves. Below the dashed diagonal means small movements are slower and
+      more precise; <em>Precision (slow start)</em> is a good preset for menus and video scrubbing.
+      An orange dot shows your live input while mapping.</li>
+</ul>
+
+<h3 id="smoothing">Smoothing in detail</h3>
+<p>Your hand never moves the mouse perfectly evenly, and the mouse reports in small steps, so the raw
+stick signal wobbles a little. Smoothing calms that wobble. The catch: any smoothing also makes the stick
+react a bit later. The three filters handle that trade-off differently. Normal and ADS each
+have their own setting, so you can, for example, keep Normal quick and make ADS extra steady.</p>
+
+<p><strong>Smoothing</strong> (drop-down) picks a ready-made setting. <strong>Filter</strong> and the sliders
+under it show what that choice is; move any slider and the drop-down switches to <em>Custom</em>.
+Under the sliders, the <strong>Effect</strong> line measures the current setting for you:</p>
+<ul>
+  <li><em>follows a sudden move in ≈ N ms</em>: if you suddenly push the mouse to a new speed, how long the
+      stick takes to get 90 % of the way there. Lower = more responsive.</li>
+  <li><em>keeps ≈ N % of hand shake</em>: how much of the small wobble a hand adds (a 10 Hz tremor plus
+      report-to-report noise) still reaches the stick. Lower = steadier.</li>
+</ul>
+<p>A good setting has both numbers low. They work against each other, which is why there are filters
+smarter than plain averaging. Hand shake is slow wobble (around 10 times a second), so light settings
+only take the edge off it; for an effect you clearly feel, use <em>Steady</em> or heavier, or an
+<em>Adaptive · steady</em> setting.</p>
+
+<h4>Ready-made choices</h4>
+<table>
+  <tr><th>Choice</th><th>Filter</th><th>Effect (delay · shake kept)</th><th>When to use it</th></tr>
+  <tr><td><strong>Off (raw)</strong></td><td>Exponential</td><td>none</td><td>No smoothing at all. For testing, or a very clean high-end mouse.</td></tr>
+  <tr><td><strong>Light</strong></td><td>Exponential</td><td>≈&nbsp;50&nbsp;ms&nbsp;·&nbsp;51&nbsp;%</td><td>A touch of steadiness, hardly any delay. Subtle.</td></tr>
+  <tr><td><strong>Balanced</strong></td><td>Exponential</td><td>≈&nbsp;100&nbsp;ms&nbsp;·&nbsp;29&nbsp;%</td><td>The default. Good all-round starting point.</td></tr>
+  <tr><td><strong>Steady</strong></td><td>Exponential</td><td>≈&nbsp;210&nbsp;ms&nbsp;·&nbsp;15&nbsp;%</td><td>Calm stick for slow, deliberate movement; you'll feel the delay on fast turns.</td></tr>
+  <tr><td><strong>Heavy</strong></td><td>Exponential</td><td>≈&nbsp;520&nbsp;ms&nbsp;·&nbsp;6&nbsp;%</td><td>Clearly floaty: the stick glides. For slow pans, cinematic camera, scrubbing.</td></tr>
+  <tr><td><strong>Very heavy</strong></td><td>Exponential</td><td>≈&nbsp;1&nbsp;s&nbsp;·&nbsp;3&nbsp;%</td><td>Extreme: the stick drifts after the mouse. Mostly to feel what smoothing does.</td></tr>
+  <tr><td><strong>Adaptive · responsive</strong></td><td>Adaptive (1€)</td><td>≈&nbsp;13&nbsp;ms&nbsp;·&nbsp;39&nbsp;%</td><td>Light steadiness, no delay on quick turns. Fast-paced play.</td></tr>
+  <tr><td><strong>Adaptive · precise</strong></td><td>Adaptive (1€)</td><td>≈&nbsp;21&nbsp;ms&nbsp;·&nbsp;17&nbsp;%</td><td>Steady small adjustments and quick turns. The best first thing to try if Balanced feels laggy.</td></tr>
+  <tr><td><strong>Adaptive · steady</strong></td><td>Adaptive (1€)</td><td>≈&nbsp;35&nbsp;ms&nbsp;·&nbsp;6&nbsp;%</td><td>Very steady when moving slowly, still fairly quick on big moves.</td></tr>
+  <tr><td><strong>Adaptive · very steady</strong></td><td>Adaptive (1€)</td><td>≈&nbsp;63&nbsp;ms&nbsp;·&nbsp;2&nbsp;%</td><td>Slow movement is almost perfectly still; fast moves have a noticeable catch-up.</td></tr>
+  <tr><td><strong>Kalman · fast</strong></td><td>Kalman</td><td>≈&nbsp;80&nbsp;ms&nbsp;·&nbsp;54&nbsp;%</td><td>Smooths the edges, keeps most of the hand's motion.</td></tr>
+  <tr><td><strong>Kalman · smooth</strong></td><td>Kalman</td><td>≈&nbsp;140&nbsp;ms&nbsp;·&nbsp;30&nbsp;%</td><td>Smooth, natural motion with moderate delay.</td></tr>
+  <tr><td><strong>Kalman · heavy</strong></td><td>Kalman</td><td>≈&nbsp;310&nbsp;ms&nbsp;·&nbsp;13&nbsp;%</td><td>Heavy, gliding motion that keeps its momentum.</td></tr>
+</table>
+
+<h4>The filters and their sliders</h4>
+<table>
+  <tr><th>Filter</th><th>How it works</th><th>Sliders</th></tr>
+  <tr><td><strong>Exponential</strong></td>
+      <td>Averages the recent stick values. Simple and predictable: the same delay on every movement,
+          slow or fast.</td>
+      <td><strong>Strength</strong> 0–400 %: how long it averages (150 ms per 100 %, up to 600 ms). Example:
+          30 % ≈ 45 ms, follows a sudden move in about 100 ms; 200 % ≈ 300 ms, about 0.7 s.</td></tr>
+  <tr><td><strong>Adaptive (1€)</strong></td>
+      <td>Changes its smoothing with speed: heavy when you move slowly, almost none when you move fast.
+          Small, careful adjustments stay steady and quick turns aren't delayed.</td>
+      <td><strong>Rest cutoff</strong> (Hz): the smoothing when moving slowly. Lower = steadier; the ms
+          beside it is the equivalent delay at rest. Example: 1.5 Hz ≈ 106 ms at rest.<br>
+          <strong>Speed response (β)</strong>: how quickly the smoothing opens up as you speed up.
+          Higher = less delay on fast moves. Example: 0.8 is calm, 2.0 is snappy.</td></tr>
+  <tr><td><strong>Kalman</strong></td>
+      <td>Estimates both where the stick is and where it's heading, then blends that guess with what the
+          mouse reports. Because it predicts, it smooths with very little delay.</td>
+      <td><strong>Responsiveness</strong> 0–100 %: how quickly it accepts that your movement changed.
+          Higher follows faster (and lets more wobble through).<br>
+          <strong>Input noise</strong> 0–100 %: how shaky it assumes the mouse is. Higher trusts the mouse
+          less, so it's steadier but slower.</td></tr>
+</table>
+
+<h4>Examples</h4>
+<ul>
+  <li><strong>"The stick feels laggy, but Light is too shaky."</strong> Choose <em>Adaptive · precise</em>:
+      it follows a sudden move about five times faster than Balanced (≈ 21 ms against ≈ 100 ms) and is
+      steadier too.</li>
+  <li><strong>"I can't feel any difference."</strong> Light and the fast choices are subtle on purpose. Jump
+      to <em>Heavy</em> (or Strength 150 % and up) to feel the effect clearly, then come back down until the
+      delay stops bothering you.</li>
+  <li><strong>"Small adjustments wobble."</strong> With Adaptive, lower <em>Rest cutoff</em>
+      (for example 1.5 → 1.0 Hz). With Exponential, raise <em>Strength</em>.</li>
+  <li><strong>"Quick turns feel delayed."</strong> With Adaptive, raise <em>Speed response</em>
+      (for example 0.8 → 2.0). With Kalman, raise <em>Responsiveness</em>.</li>
+  <li><strong>"Different feel while holding LT."</strong> On the ADS tab, choose a steadier setting
+      (for example <em>Steady</em> or <em>Adaptive · precise</em> with a lower rest cutoff) and keep
+      Normal quick.</li>
+  <li>Watch the <em>Effect</em> line while you move a slider: aim for the lowest delay whose shake
+      number you're happy with, then try it with mapping running.</li>
+</ul>
+<p>The Genius Mapper USB board runs the same filters, including the heavier settings (board firmware 1.1.3
+or newer; with older firmware, only Exponential works).</p>
+
+<h2 id="layer">ADS (hold LT)</h2>
+<p>ADS means "aim down sights": the settings used while LT is held. Tick <em>Separate ADS settings</em> on the
+<strong>ADS (hold LT)</strong> tab and the right stick uses its own curve, sensitivity and smoothing while LT
+is held. Release LT and it goes back to Normal. The stick on the controller drawing gets an orange ring while
+ADS is on.</p>
+<div class="tip"><strong>Example:</strong> normal sensitivity for moving around a menu; hold LT (right
+mouse button by default) for a slower, precise ADS when scrubbing through a movie.</div>
+
+<h2 id="stick-output">Stick output: deflection, key speed, square</h2>
+<p>At the bottom of <strong>Right stick › Normal</strong> and <strong>ADS (hold LT)</strong>, and on
+<strong>Left stick › Normal</strong> and <strong>ADS (hold LT)</strong>. Each stick has its own values for
+Normal and for ADS. The left stick's ADS works like the right stick's: tick <em>Separate ADS settings</em> there
+and its settings are used while LT is held.</p>
+<table>
+  <tr><th>Setting</th><th>What it does</th></tr>
+  <tr><td><strong>Initial deflection</strong></td><td>The smallest push the game gets. Any movement starts at
+      least this far out, so a game with a big built-in deadzone reacts at once. Raise it if small mouse
+      movements or a light tap do nothing in the game.</td></tr>
+  <tr><td><strong>Max deflection</strong></td><td>The furthest the stick goes. Lower it to emulate a stick
+      that's only pushed part of the way (for example walking instead of running on WASD).</td></tr>
+  <tr><td><strong>Initial speed</strong> &amp; <strong>Acceleration</strong></td><td>For a stick pushed by
+      <em>keys</em> only (WASD, or keys mapped to the right stick's directions): how fast it moves out while
+      the key is held. Low values: hold the key longer to reach the edge, and a quick tap gives a slightly
+      deflected stick. Initial speed 100 % = full push at once (the default). The line under the sliders
+      says how long a held key takes to reach the edge. Mouse movement, controller sticks, triggers and
+      button steps are not affected.</td></tr>
+  <tr><td><strong>Make the stick square</strong> &amp; <strong>Squareness</strong></td><td>A stick's range is
+      normally a circle: pushing diagonally gives about 71 % on each axis. Square lets diagonals reach the
+      corners (100 % X and 100 % Y), like many real controllers. Squareness sets how far toward a square
+      (50 % = halfway).</td></tr>
+</table>
+<ul>
+  <li>Examples of Initial speed / Acceleration: 30 % / 50 % reaches the edge in ≈ 350 ms; 50 % / 0 % in
+      ≈ 320 ms at an even speed; 20 % / 40 % in ≈ 490 ms; 60 % / 60 % in ≈ 150 ms.</li>
+  <li>Releasing the keys centers the stick at once. Reversing (A then D) starts again from the center; adding
+      a second direction (W, then W + D) keeps going without a restart.</li>
+  <li>With <em>Analog behavior</em> on for the left stick, its own ramp is used instead of Initial speed.</li>
+  <li>Deflection and square apply to everything that stick sends, including button steps, so a step that
+      pushes the stick 50 % is also mapped into the deflection range.</li>
+  <li>The board runs these too (firmware 1.1.4 or newer). Older firmware says the configuration needs a
+      newer firmware.</li>
+</ul>
+
+<h2 id="sticks-only">Sticks only: cancel the game's deadzone and curve, raw flight stick</h2>
+<p>At the bottom of each stick's <strong>Normal</strong> and <strong>ADS (hold LT)</strong> tab (and in
+Favorites). Tick <strong>Sticks only</strong> and tell it how the game handles its stick; Genius Mapper then
+sends exactly the stick position that makes the game do what your mouse or keys did. The game's turning ends up
+linear in the mouse, with nothing lost in its deadzone. Useful for flight sims, driving games and accessibility
+setups.</p>
+<table>
+  <tr><th>Setting</th><th>What it does</th></tr>
+  <tr><td><strong>Game deadzone</strong></td><td>The push below which the game ignores the stick. The output
+      starts right there, so the smallest mouse movement already moves the camera. Find it in the game's
+      settings, or test: raise it until the slightest mouse movement turns the camera, and stop before tiny
+      movements jump.</td></tr>
+  <tr><td><strong>Game full at</strong></td><td>The push at which the game is already at full speed (its outer
+      deadzone). The output stops there, so the whole mouse range is usable.</td></tr>
+  <tr><td><strong>Game curve</strong></td><td>The game's response curve as a power: Linear (1), Quadratic (2),
+      Cubic (3), or a custom value. Genius Mapper uses the exact inverse (for Quadratic, the square root), so
+      half a mouse push gives half the game's turning speed.</td></tr>
+  <tr><td><strong>Deadzone shape</strong></td><td><em>Round</em> for most games; <em>Per axis</em> when the
+      game has a separate deadzone on each axis (a cross shape), common in flight and racing games.</td></tr>
+  <tr><td><strong>Raw stick (flight sims)</strong></td><td>Right stick only. The mouse <em>is</em> the stick
+      position, like a flight stick: move the mouse and the stick stays where you leave it, with no hold,
+      return to center, smoothing, curve, deflection or square. <em>Mouse travel, center to edge</em> sets how
+      far you move the mouse for a full push. Each axis stops at its edge on its own.</td></tr>
+  <tr><td><strong>Center key</strong></td><td>For the whole profile (on Right stick › Main). Puts a raw stick
+      back in the middle; it also centers an analog-behavior stick. The key keeps its own mapping too.</td></tr>
+  <tr><td><strong>Mouse moves the left stick</strong></td><td>For the whole profile. Swaps the sticks at the
+      end, so the mouse (with all the right stick's settings) steers the left stick and the keys' left
+      stick goes to the right one. Many flight sims put pitch and roll on the left stick.</td></tr>
+</table>
+<ul>
+  <li>The line under the settings shows the result, for example "Half a push in the game = 77 % stick".</li>
+  <li>The formula: <code>stick = game deadzone + (game full at − game deadzone) × intended<sup>1 / curve</sup></code>.
+      It's worked out exactly on every tick (no table rounding). Pushes below 0.2 % count as centered, so a
+      resting mouse doesn't sit on the deadzone edge.</li>
+  <li>Order: deflection, then Sticks only, then square. A raw stick gets only the Sticks only part.</li>
+  <li>Leaving a raw stick (letting go of LT when ADS is raw, say) centers it.</li>
+  <li>The board runs all of this too (firmware 1.3.0 or newer, configuration format 5, only used when one of
+      these is set).</li>
+</ul>
+
+<h2 id="analog">Analog behavior</h2>
+<p>Right-click a stick → <em>Activate analog behavior</em>, or use the Analog behavior tabs.</p>
+<table>
+  <tr><th>Setting</th><th>Right stick (mouse)</th><th>Left stick (WASD)</th></tr>
+  <tr><td>Off</td><td>Stick follows mouse <em>speed</em> and recenters as soon as the mouse stops.</td>
+      <td>Keys give an instant full push.</td></tr>
+  <tr><td>On</td><td>Mouse movement <em>moves</em> the stick and it stays there, like holding a real thumbstick.</td>
+      <td>The stick ramps up while a key is held and eases back when released.</td></tr>
+  <tr><td>Strength</td><td>How far mouse movement pushes the stick.</td><td>How fast it ramps up.</td></tr>
+  <tr><td>Return to center speed</td><td colspan="2">How fast it drifts back. 0% = it stays where you left it.</td></tr>
+  <tr><td>Deadzone</td><td colspan="2">Pushes smaller than this are ignored.</td></tr>
+  <tr><td>Max output</td><td colspan="2">The furthest the stick can go.</td></tr>
+</table>
+<p>Every value can be dragged on its slider or typed in the box (0–100%).</p>
+
+<h2 id="favorites">Favorites</h2>
+<p>The settings you change most, in one small window.</p>
+<ol>
+  
+  <li>Click <strong>★ Favorites</strong> (under Advanced options in the main window). On top, <em>Your setup</em>:
+      the seven settings that decide how aim feels, Hip and ADS side by side. Mouse → stick: turn speed, aim speed
+      (cm/360), game full at, game curve, game deadzone, smoothing, separate ADS, and a check of the mouse's DPI.
+      Controller stick: separate ADS, speed, deadzone, curve, outer edge, anti-deadzone, invert X / Y.</li>
+  <li>Below, <em>More favorites</em>: only what you ticked, grouped by stick, Normal and ADS.</li>
+</ol>
+<ul>
+  <li>Favorites and Advanced options edit the same settings: a change in one shows in the other, and applies
+      at once, even while mapping. Use File › Save to keep it.</li>
+  <li>An ADS group says <em>Not in use</em> until Separate ADS settings is ticked for that stick.</li>
+  
+  <li>Your choice of favorites is kept on this PC (it isn't part of configuration files or codes).</li>
+</ul>
+
+<h2 id="assistant">Assistant</h2>
+<p>Describe a problem in your own words and get suggestions for your current settings. Open it with
+<strong>Ask the assistant</strong> (under Favorites in the main window) or <strong>Studio › Assistant…</strong>
+(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd>).</p>
+<ol>
+  <li>Type what feels wrong, for example <em>"my aim speeds up when I move horizontally"</em>, <em>"it feels
+      delayed"</em> or <em>"the camera keeps turning after I stop"</em>, then press <strong>Ask</strong>. Or click
+      one of the common problems it lists.</li>
+  <li>It explains the usual causes, then checks your active profile: the right stick's curve, smoothing, cm/360,
+      hold and return times, the controller's stick settings, and so on. Each thing it finds says where the
+      setting is; <strong>Show me</strong> opens Advanced options right there.</li>
+  <li><strong>Apply</strong> makes the suggested change at once, like changing it by hand (live on the PC or the
+      board). Try it in the game; <strong>Undo</strong> puts the old value back.</li>
+</ol>
+<ul>
+  <li>It works offline and in every language of the app. It knows the common problems: speed-ups, too fast or
+      too slow, shaky aim, delay, drift, stutter, ignored small moves, horizontal vs vertical, slow movement
+      keys, the game not reacting, the board not found, and saving.</li>
+  <li>Applied changes are like any other edit: use File › Save to keep them.</li>
+  <li>Some causes are in the game itself (its response curve, look acceleration or turn boost); the assistant
+      says what to look for there.</li>
+</ul>
+
+<h2 id="behaviors">Behaviors</h2>
+<p>Every mapping has an optional <strong>name</strong> (e.g. "Skip intro"), a <strong>When</strong> and a
+<strong>Do</strong>. Set them in Advanced › Behaviors, in a button's right-click <em>Options…</em>, or in
+an additional mapping's <em>Options…</em>. Names show on the controller labels.</p>
+<table>
+  <tr><th>When</th><th>Meaning</th></tr>
+  <tr><td>Press</td><td>Fires on every press.</td></tr>
+  <tr><td>Double press</td><td>Fires only on the 2nd press within the double-press window (default 300 ms).</td></tr>
+  <tr><td>Hold (long press)</td><td>Fires once the key has been held for the hold time (default 400 ms).
+      A quick tap does nothing.</td></tr>
+  <tr><td>Toggle</td><td>The first press turns it on, the next press turns it off.</td></tr>
+</table>
+<table>
+  <tr><th>Do</th><th>Meaning</th></tr>
+  <tr><td>Normal</td><td>The button is held while the mapping is active: as long as your key, or while toggled on.</td></tr>
+  <tr><td>Hold for a time</td><td>The button stays down for the hold time (e.g. 500 ms), even after a quick tap.</td></tr>
+  <tr><td>Double tap</td><td>The button is pressed twice (tap length and gap adjustable).</td></tr>
+</table>
+<h3>Examples</h3>
+<ul>
+  <li><kbd>G</kbd> → X, <em>Press</em> + <em>Hold for a time</em> 500 ms: tap G, X is held for half a second.</li>
+  <li><kbd>G</kbd> → X, <em>Press</em> + <em>Double tap</em>: tap G once, X is pressed twice.</li>
+  <li><kbd>G</kbd> → X, <em>Double press</em> + <em>Normal</em>: only a quick double tap of G presses X.</li>
+  <li><kbd>G</kbd> → X, <em>Hold</em> 400 ms + <em>Normal</em>: hold G and X goes down after 400 ms.</li>
+  <li><kbd>G</kbd> → X, <em>Toggle</em> + <em>Normal</em>: press G once and X stays held until you press G again.</li>
+  <li><kbd>G</kbd> → LB + RB: one key, both bumpers.</li>
+</ul>
+<p>Timings can be dragged or typed (milliseconds). Files from earlier versions that used "Toggle" under
+Do are converted to Toggle under When automatically.</p>
+
+<h3 id="variance">Variance (testing)</h3>
+<p>At the top of Advanced › Behaviors, <strong>Wait variance</strong> and <strong>Angle variance</strong> make every
+run a little different, for long automated tests. Each time something runs, its numbers are picked at random again:</p>
+<ul>
+  <li><strong>Wait variance</strong> (percent): every time is stretched or shortened by up to that much. 20 % on a
+      150 ms wait runs it anywhere from 120 to 180 ms. It covers waits, presses, paths and the hold, tap and gap
+      times of behaviors.</li>
+  <li><strong>Angle variance</strong> (degrees): every stick push is turned by up to that many degrees either way.
+      2.5° on a 180° push lands it from 177.5° to 182.5° (a whole path turns together).</li>
+</ul>
+<p>It applies to the profile's behaviors, button steps and continuous play, in the app and on the board. 0 = exact, as before.</p>
+<p>Each mapping (on its row here), each button's steps and each continuous play has its own <strong>Variance</strong>
+checkbox: untick it to keep that one exact while the rest vary.</p>
+
+<h2 id="steps">Button steps</h2>
+<p>Any button can run a list of steps when it's pressed. Pick the button in Advanced › Button steps (or
+right-click it → <em>Options…</em>), choose how it runs, then click the step types to add them and edit
+their values.</p>
+<div class="figure">
+  <svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Angle compass">
+    <circle cx="90" cy="90" r="64" fill="#1c1f24" stroke="#363c45" stroke-width="2"/>
+    <line x1="90" y1="90" x2="90" y2="140" stroke="#7aa2ff" stroke-width="3"/>
+    <circle cx="90" cy="140" r="6" fill="#7aa2ff"/>
+    <circle cx="90" cy="90" r="4" fill="#8c939d"/>
+    <g fill="#e7e9ec" font-size="13" font-family="Segoe UI, sans-serif" text-anchor="middle">
+      <text x="90" y="18">0° up</text>
+      <text x="158" y="94">90°</text>
+      <text x="90" y="174">180° down</text>
+      <text x="20" y="94">270°</text>
+    </g>
+  </svg>
+  <div>
+    <table>
+      <tr><th>Step</th><th>Values</th></tr>
+      <tr><td>Press buttons</td><td>One or more buttons or triggers pressed together for a time
+          (default 80 ms). The next step starts after the press.</td></tr>
+      <tr><td>Stick push</td><td>Which stick, angle 0–360° (0 up, 90 right, 180 down, 270 left),
+          strength 0–100% in steps of 0.1 (0 nothing, 100 full push). <strong>Mode</strong>: <em>Absolute</em> (default) forces the stick to
+          exactly that position, whatever the mouse or stick does, until the next stick step or the end;
+          <em>Relative</em> adds the push on top of whatever the stick is doing (relative pushes stack). Both stop
+          the moment you let go of the button, with <em>One press</em> too (its button presses still finish), unless <em>Letting go stops the stick pushes</em> is unticked for that button.
+          Point the angle on the circle (drag inside it; Shift snaps to 15°) or type it.</td></tr>
+      <tr><td>Wait</td><td>Milliseconds before the next step.</td></tr>
+    </table>
+  </div>
+</div>
+<table>
+  <tr><th>Run</th><th>Meaning</th></tr>
+  <tr><td>One press</td><td>Runs through once each time the button is pressed.</td></tr>
+  <tr><td>While held</td><td>Repeats while the button is held and stops the moment it's released.</td></tr>
+  <tr><td>Toggle</td><td>One press starts repeating, the next press stops it.</td></tr>
+</table>
+<p>Presses are added on top of your normal buttons, and stick pushes on top of your mouse / WASD
+movement. Use ↑ ↓ to reorder and ✕ to remove.</p>
+<div class="tip"><strong>Examples:</strong> RT, While held: <em>Stick push</em> right stick 180° at 7%,
+then <em>Wait</em> 300 ms, for a gentle downward push while RT is held. Or Y, One press:
+<em>Press</em> A, <em>Wait</em> 200 ms, <em>Press</em> A, to confirm a menu twice with one button.</div>
+
+<h2 id="continuous">Continuous play</h2>
+<p>A continuous play is a list of steps that <strong>repeats nonstop</strong> while mapping is running,
+without needing any key. Add one with <em>+ Add continuous play</em> in Additional mappings or in
+Advanced › Continuous play.</p>
+<ul>
+  <li><strong>Steps</strong>: the same as button steps: press buttons, wait, stick push, hold, release.
+      After the last step it starts again from the top. The card shows how long one loop takes.</li>
+  <li><strong>Plays during</strong>: <em>Always</em>, <em>Only when not in ADS</em>, or <em>Only in
+      ADS</em> (while LT is held). ADS exists when <em>Separate ADS settings</em> is on in
+      Right stick › ADS; otherwise an ADS-only sequence won't play.</li>
+  <li><strong>On</strong> switches it on or off. Each profile has its own continuous plays, so switching
+      profiles is another way to start or stop one. The hotkey pauses it like everything else.</li>
+  <li>Give each one a name so you can tell them apart.</li>
+</ul>
+<div class="tip"><strong>Example:</strong> <em>Press</em> B + X 80 ms, <em>Wait</em> 300 ms,
+<em>Press</em> X 80 ms, <em>Wait</em> 200 ms. This repeats every 660 ms for as long as mapping runs.</div>
+
+<h2 id="recordings">Recordings</h2>
+<p>The <strong>Recordings</strong> page records what you do on the board and keeps it as a recording you can edit;
+any button can then play it.</p>
+<ol>
+  <li>Pick the <strong>Record button</strong> (any controller button: A, RT…). The config goes to the board as you
+      edit; save it to the board to keep it.</li>
+  <li><strong>Hold</strong> that button to record and play as usual: button presses, how long you waited, stick moves
+      and their angles. <strong>Let go</strong> to stop. The record button itself never reaches the game (unless you
+      tick that) and is never recorded.</li>
+  <li>The recording shows up in the list by itself (Recordings in your Documents folder). Pick it to see its steps
+      and change any value: press times, waits, angles (on the circle or typed), strengths.</li>
+  <li>To play it, map a button to it: click the mapping's output and pick it under <em>Recordings</em>. On the
+      mapping (Advanced › Behaviors, or its <em>Options…</em>) choose how it plays: <em>Play once</em> (to the end, even
+      if you let go), <em>Play while held</em> (stops and goes back to the start the moment you let go), <em>Loop
+      while held</em> or <em>Toggle</em>. With <em>Add to my stick moves</em> (on by default) its stick moves are added
+      to yours, so all your buttons and sticks keep working while it plays; off, it takes the sticks over.</li>
+</ol>
+<ul>
+  <li><strong>Stick moves become</strong>: stick pushes you can edit one by one (<em>Stick detail</em>: fine, normal,
+      coarse), or one exact stick movement per stick.</li>
+  <li><strong>Longest recording</strong>: recording stops by itself after this long; let go and press again for a new
+      one.</li>
+  <li>Edits to a recording reach every button that plays it (send the config to the board to keep them).</li>
+</ul>
+
+<h2 id="polling">Polling rate</h2>
+<p>Advanced › General › <strong>Polling rate</strong> sets how often the virtual controller is updated:
+125, 250, 500 or 1000 (default) times per second, shared by all profiles. 1000 Hz reacts fastest; if
+Genius Mapper uses too much CPU on your PC, lower it to 500 or 250. Windows hands mouse movement to
+background apps about 125 times per second, so the higher rates mostly benefit buttons.</p>
+
+<h2 id="hybrid">Controller + mouse</h2>
+<p><strong>Gamepad</strong> (top row, <em>The board reads</em>): the controller plugged into the board alone, remapped: buttons, sticks, triggers, behaviors, button steps, continuous play, the stick shape. A mouse or keyboard on the board does nothing in this mode; their mappings stay in the config for <em>Mouse &amp; gamepad</em>. On the phone page it's <em>Controller only</em>.</p>
+<p>Half controller, half mouse: hold the controller in your left hand for the left stick, LT/LB and the
+D-pad, and aim with the mouse in your right. Games see one controller (Xbox 360 or DS4). Useful when the
+right thumb can't or shouldn't do the work, or to aim with a mouse in a game that only takes a controller.</p>
+<ol>
+  <li>Click <strong>Controller + mouse</strong> at the top. Choose the <strong>Controller</strong> and the
+      <strong>Mouse</strong> (and its DPI) on the same row.</li>
+  
+  <li>Press Start. The mouse moves the right stick; the controller works as usual.</li>
+</ol>
+<table>
+  <tr><th>Part</th><th>Does</th></tr>
+  <tr><td>Controller</td><td>Every button, the left stick and the triggers, passed through. Remap any of them
+      like in <a href="#controller-remap">Controller</a> mode. Deadzones and trigger settings are on Advanced
+      options › Controller.</td></tr>
+  <tr><td>Mouse movement</td><td>The right stick, with the same settings as mouse &amp; keyboard: sensitivity
+      (cm/360), curve, smoothing, ADS, stick output (Advanced options › Right stick, or click the right
+      stick). ADS also turns on when you pull the controller's LT.</td></tr>
+  <tr><td>Mouse buttons and wheel</td><td>Any button, with behaviors and button steps. Defaults: left click
+      RT, right click LT, middle click right-stick click, back B, forward A, wheel up Y, wheel down X. Click a
+      button on the drawing, then click or scroll inside the box to change it.</td></tr>
+  <tr><td>Controller's right stick</td><td>Still works and adds to the mouse, unless you untick
+      <em>the controller's own right stick works too</em> (right-click the right stick, or Advanced options ›
+      Right stick › Main), so it can't be bumped by accident.</td></tr>
+  <tr><td>Turning parts off</td><td>Right-click the left stick for <em>Controller's left stick works</em>, LT / RT
+      for <em>Controller's L2 works</em>…, the right stick for <em>Mouse moves the right stick</em>. <em>Clear</em>
+      on any of them leaves it completely empty (see <a href="#right-click">Right-click menu</a>).</td></tr>
+  
+</table>
+<p>Each profile keeps its own Controller + mouse mappings, separate from its Controller and Mouse &amp;
+keyboard mappings, so switching modes never mixes them up.</p>
+<p><strong>On the board</strong> (Genius Mapper USB, firmware 1.2.0): choose <em>Controller + mouse</em> in the
+drop-down next to the board status, and plug a wired controller and a mouse into the board's hub. The board
+reads Xbox 360-protocol pads (most GameSir, Flydigi, 8BitDo… in X-input mode), Xbox One / Series, DualShock 4,
+DualSense and other USB gamepads. Assign buttons by pressing them on the controller. Controller combos (pause,
+profile switching) work on the board too, and the game's rumble goes to the controller (Xbox 360, Xbox One /
+Series, DualShock 4, DualSense). With two boards, rumble needs the second wire: controller board GP4 to input
+board GP5.</p>
+<div class="tip"><strong>Tip:</strong> set the turn speed with Calibrate (Advanced options › Right stick)
+so the mouse's cm/360 is exact, then use Favorites for the sensitivity and smoothing you tweak most.</div>
+
+<h2 id="controller-sticks">Sticks &amp; triggers</h2>
+<p>Advanced options › <strong>Controller</strong>, or click a stick on the drawing. The live view shows your
+stick in gray and what the game gets in color, also while mapping is stopped.</p>
+<table>
+  <tr><th>Setting</th><th>What it does</th></tr>
+  <tr><td>Inner deadzone</td><td>Pushes smaller than this are ignored. Raise it if a stick drifts on its own.</td></tr>
+  <tr><td>Outer deadzone</td><td>Full output a bit before the edge, for sticks that never quite reach it.</td></tr>
+  <tr><td>Anti-deadzone</td><td>Output starts at this value, to jump past a game's own deadzone (no more dead
+      zone at the start of a push).</td></tr>
+  <tr><td>Speed</td><td>Multiplies the output (100% = unchanged, up to 300%). Still capped at a full push.</td></tr>
+  <tr><td>Curve</td><td>The same curve editor as the mouse: slow start for precision, fast start for quick turns.</td></tr>
+  <tr><td>Invert X / Y</td><td>Flip a stick's direction.</td></tr>
+  <tr><td>Swap sticks</td><td>The left stick moves the virtual right stick and the other way round.</td></tr>
+  <tr><td>ADS (hold LT)</td><td>Separate right-stick settings while LT is pulled past halfway, e.g. slower
+      for aiming down sights.</td></tr>
+  <tr><td>Trigger deadzone, outer, anti</td><td>Same idea for LT and RT.</td></tr>
+  <tr><td>Hair trigger</td><td>0 = analog. Otherwise the trigger is fully pressed as soon as it passes this pull.</td></tr>
+</table>
+<p>Deadzones are measured on the push distance, not per axis, so diagonals stay smooth.</p>
+
+<h2 id="controller-tester">Controller tester</h2>
+<p>Devices › <strong>Controller tester…</strong> (board on USB). Two
+controllers side by side: on the left the controller plugged into the board as it is, on the right what the
+console / PC gets after your mapping. Map A to B, press A: A lights on the left and B on the right. Sticks, triggers
+and every button show live. Mapping a controller needs the board in Controller + mouse; the window offers the
+switch.</p>
+<p><strong>Circularity:</strong> press <em>Test circularity</em> under a stick and roll the stick slowly around its
+edge two or three times. The outline shows how far it reaches in each direction, and the
+<strong>average error</strong> says how far that is from a perfect circle that reaches the edge: 0 % is a circle,
+about 14.6 % a square (the diagonals reach full X and full Y). Set a <em>Target</em>: the result shows ✓ within
+half a percent of it.</p>
+<table>
+  <tr><th>Under</th><th>What it does</th></tr>
+  <tr><td>An input stick: <em>Use as this controller's reach</em></td><td>Keeps the measurement in the profile. The
+      board divides the stick by it, so a full push reaches the edge in every direction, whatever shape the
+      controller's own gate has. <em>Forget</em> goes back to the stick as it is.</td></tr>
+  <tr><td>An output stick: <em>Output shape</em></td><td>The average error the output stick should have at a full
+      push, from 0 % (a circle) to about 14.6 % (a square). Test the output stick and it reads that number. With ADS
+      on, the right stick has its own shape while LT is held. Also on the phone page (Sticks and ADS › Controller,
+      Advanced).</td></tr>
+</table>
+<p>For the most exact result, measure the input stick first and keep its reach, then set the output shape. The
+shape applies to the whole output stick, so stick steps and the mouse on that stick follow it too.</p>
+
+<h2 id="controller-combos">Pause &amp; profile combos</h2>
+<p>With a controller you don't need the keyboard: hold the first button of a combo, then press the rest.</p>
+<ul>
+  <li><strong>Pause</strong>: <em>Guide + Back</em> by default. Click the Pause box at the bottom to change it.</li>
+  <li><strong>Profiles</strong>: <em>Guide + D-pad ↑ → ↓ ←</em> switch to profiles 1–4 by default. Right-click a
+      profile › <em>Switch key and controller combo…</em> to change one; the One press / Double press / Hold /
+      Toggle choice applies to the combo too.</li>
+  <li>The first button of a combo (Guide) isn't sent to the game while you hold it. Let go without pressing
+      anything else and it's sent as a quick tap, so it still works on its own.</li>
+  <li>Combos have to be 2 or 3 buttons, and each one can only do one thing.</li>
+</ul>
+
+<h2 id="usb">The GeniusMapper board</h2>
+<p>Your mouse, keyboard or controller plug into the board's USB ports. The board's own USB-C goes to the console or
+PC, which sees a normal controller (Xbox, DualSense) or a keyboard and mouse: see the Output page. The board runs your
+config by itself, so nothing has to run on the PC while you play, and the mouse and keyboard never reach the PC.</p>
+<p>The board also has Bluetooth, Wi-Fi and an Ethernet (network cable) port. They are used to edit from the app
+without a cable, for the phone page, for firmware updates and for PlayStation Remote Play.</p>
+
+<h2 id="usb-modes">Pairing: hold View + Menu</h2>
+<p>To keep strangers out, a phone or a PC has to be paired with the board once before it can change anything over
+Bluetooth, Wi-Fi or Ethernet. USB is trusted and never needs pairing.</p>
+<ol class="steps">
+  <li>Open the phone page, or connect from the app over Bluetooth or the network. It says the board isn't paired
+      yet.</li>
+  <li>On the controller plugged into the board, hold <strong>View + Menu</strong> (Share + Options on a PlayStation
+      controller) for 3 seconds. The board's light blinks blue: pairing is open for 2 minutes.</li>
+  <li>The phone or the app pairs by itself and remembers the board. You won't need to do it again.</li>
+</ol>
+<p><strong>No controller on the board?</strong> Connect the board to the app with USB: Connection › Phone page shows
+the board's pairing code, which you can type on the phone. Or on the phone page, tap <em>Use a key on the board's
+keyboard</em> and press the F-key it names on the keyboard plugged into the board.</p>
+
+<h3 id="usb-bluetooth">Editing over Bluetooth</h3>
+<p>The board can be edited over Bluetooth while it works as a controller: Connection › <em>Bluetooth</em> lists the boards nearby as <em>GeniusMapper BT</em>, with their signal strength (the one you used last is selected). Pick one and press <em>Connect</em>; the first time, <a href="#usb-modes">pair it</a>. The board only needs power, not the cable to the PC. Each new mapping is sent as one short burst and runs within a few hundredths of a second. How quick depends on the Bluetooth <em>connection interval</em> the PC picks: the boards and the app (Windows 11) ask for the short one, 7.5–15 ms; the board log shows what the PC chose. Saving a whole configuration to a slot sends all of it and takes a moment longer.</p>
+
+<h2 id="usb-slots">Saving to the board</h2>
+<p><strong>Save to the board</strong> (top right) puts the config you're editing on the board. The board keeps up to
+15 configs and runs the default one (★) every time it starts. The <strong>Board storage</strong> page lists them: load
+one into the app, make it the default, back them up or delete them. Saved configs stay through firmware updates.</p>
+
+<h2 id="usb-devices">Devices on the board</h2>
+<p><strong>Tools › Detect devices</strong> (<kbd>Ctrl</kbd>+<kbd>D</kbd>, or the <em>Detect devices</em> button) is
+where you find out which device on the board is which. Press a key, click or move a mouse, or press a
+controller button on any device plugged into the board, and the window shows:</p>
+<ul>
+  <li><strong>That was</strong>: the device, what you pressed (and whether it was a key, the mouse or the
+      controller), what the device reports, its USB ID and hub port, and the name it gives itself.</li>
+  <li><strong>It is a</strong> Automatic / Mouse / Keyboard / Both: many mice also report a keyboard (a Logitech
+      mouse, most gaming mice: the extra part carries macro keys), and wireless receivers report both. Automatic
+      decides from the name ("… Mouse" is a mouse, "… Keyboard" a keyboard, a receiver both); pick Mouse or
+      Keyboard to fix one that's listed twice. The Mouse and Keyboard lists at the top follow it.</li>
+  <li><strong>Use as my mouse / Use as my keyboard</strong>: only that device drives the controller (same as
+      the Mouse / Keyboard boxes at the top). If the chosen one isn't plugged in, any device works.</li>
+  <li><strong>Your name</strong>: call a device what you like ("Desk mouse"); every list uses it.</li>
+  <li><strong>Plugged into the board</strong>: every device, with a light that blinks when it's used.</li>
+</ul>
+<p><strong>Names</strong>: each device shows the name it gives itself (for example <em>Logitech G502 HERO Gaming
+Mouse</em>). When it only says something generic, like <em>USB Receiver</em> or <em>Gaming Mouse</em>, the name
+comes from the public USB ID list included with the app (<em>Logitech Lightspeed Receiver</em>). A wireless
+receiver names itself, not the mouse or keyboard paired to it. Give any device your own name in Detect devices.</p>
+<p>In <em>Mouse &amp; gamepad</em>, the top row shows the <strong>Controller</strong> plugged into the board
+instead of the keyboard box. <strong>Board…</strong> is for the board itself: connection, output, the 5
+saved slots, firmware and its log.</p>
+
+<h2 id="board-devices">Devices page</h2>
+<p>What's plugged into the board's hub, sorted under <strong>Mice</strong>, <strong>Keyboards</strong> and
+<strong>Controllers</strong>. A receiver for a keyboard and a mouse (Logitech, Razer…) shows up in both lists.
+<em>Use:</em> picks the mouse and the keyboard that drive the controller (<em>Any</em> = all of them). Tools:
+<strong>Detect devices</strong> (press something to see which device it is, rename it, say what it is),
+<strong>Polling rates</strong>, <strong>Device map</strong>, <strong>Reset USB devices</strong>.</p>
+
+<h2 id="kbm-output">Keyboard + mouse output</h2>
+<p>For games that only take a keyboard and mouse (Minecraft Java…): on the
+<strong>Output</strong> page choose <strong>Keyboard + mouse</strong>. The board restarts and the PC sees a normal USB
+keyboard and mouse instead of a controller. What your config makes of the controller is turned into keys:</p>
+<ul>
+  <li>Each button, trigger and stick direction presses up to two keys, mouse buttons or wheel notches (a wheel
+      notch repeats while you hold it, for hotbars).</li>
+  <li>One stick moves the mouse: <em>Mouse speed</em> (per second, stick all the way), <em>Stick deadzone</em> and
+      <em>Response curve</em> (higher = finer aim near the center). <em>Press point</em> is how far a stick direction
+      or trigger goes before its key is pressed.</li>
+  <li><em>Start from</em> fills the keys from a layout: Minecraft (Java), Shooter (WASD) or nothing.</li>
+  <li>A keyboard or mouse plugged into the board also works as itself (you can turn that off).</li>
+</ul>
+<p>The quickest way: <strong>Set up this config for Minecraft</strong> (Output page) makes the config Controller +
+mouse with Minecraft's keys and the right stick to look around; then save it to the board. The keys are saved with
+the config, so each config can have its own.</p>
+
+<h2 id="connection">Connection page</h2>
+<ul>
+  <li><strong>USB</strong>: plug the board's main USB-C into this PC. The board stays a controller and the app
+      connects next to it, so you can edit while playing. <em>USB port</em> is Automatic; if it picks the wrong one,
+      choose the board's port in the list (marked ✓).</li>
+  <li><strong>Bluetooth</strong>: no cable needed. The board shows up as <em>GeniusMapper BT</em>. With <em>Connect over
+      Bluetooth when Genius Mapper opens</em> the app reconnects by itself.</li>
+  <li><strong>Wi-Fi and Ethernet</strong>: when the board is on your home network (a cable to the router, or your
+      Wi-Fi), the app and the phone page reach it there.</li>
+  <li><strong>Pairing</strong>: Bluetooth, Wi-Fi and Ethernet need the board to be paired once. See
+      <a href="#usb-modes">Pairing</a>.</li>
+  <li><strong>Phone page</strong>: the board's own Wi-Fi, joining your home network, and the pairing code. See
+      <a href="#phone-page">Phone page</a> below.</li>
+  <li><strong>Firmware updates…</strong>: see <a href="#firmware">Firmware updates</a> below.</li>
+</ul>
+
+<h2 id="phone-page">Phone page: settings from a phone, no PC</h2>
+<p>The board serves its own settings page for phones and tablets, so console players and anyone without a PC can
+change their setup from the couch. It edits the same configs this app does. Nothing to install.</p>
+<ol>
+  <li>Plug the board into the console (or a charger).</li>
+  <li>On the phone, open <strong>http://geniusmapper.local</strong>. This works when the phone is on the same network
+      as the board: a network cable from the board to your router, or the board on your Wi-Fi.</li>
+  <li>No cable and no Wi-Fi set up yet? Join the board's own Wi-Fi <strong>GeniusMapper-XXXX</strong> (password
+      <strong>geniusmapper</strong>, the page asks you to change it). The page opens by itself.</li>
+  <li>The first time, hold <strong>View + Menu</strong> on the controller plugged into the board for 3 seconds.
+      The phone pairs by itself and remembers it.</li>
+</ol>
+<p>If <strong>geniusmapper.local</strong> doesn't open (some older Android phones), try
+<strong>http://geniusmapper</strong>, or use the board's own Wi-Fi. To put the board on your home Wi-Fi: on the
+page, <em>All settings › Wi-Fi and this page › Join a network</em> (or here, Connection › <em>Join a network…</em>).
+You can turn the board's Wi-Fi off later in the same place; if the board can't join your network for a minute,
+its own Wi-Fi comes back by itself so you're never locked out.</p>
+<table>
+  <tr><th>On the page</th><th>What's there</th></tr>
+  <tr><td>☰ Menu (top left)</td><td>Home, Aim, Sticks and ADS, Buttons and behaviors, Button steps and continuous
+      play. The same sections are also tabs under the top bar, so you can jump between them at any time.</td></tr>
+  <tr><td>⚙ Settings (top right)</td><td>General (mouse wheel, pause key, profile keys), Configs on the board, Output,
+      Wi-Fi, Remote Play, Look, About, and what's only in the PC app.</td></tr>
+  <tr><td>Save (top middle)</td><td>Shows up as soon as anything is changed, on every section, and saves to the
+      board.</td></tr>
+  <tr><td>Home</td><td>What's plugged into the board (named like in the app: "Logitech mouse", "DualSense
+      controller"), what the console / PC sees, the config's name and profiles, and your ★ favorites.</td></tr>
+  <tr><td>Aim</td><td>Mouse DPI, aim speed and curve, smoothing.</td></tr>
+  <tr><td>Sticks and ADS</td><td>ADS, right and left stick, and in Advanced the analog mode, stick output, filters
+      and controller. Each group folds open on its own, so a phone screen isn't flooded.</td></tr>
+  <tr><td>Buttons and behaviors</td><td>Every controller button with its icon (Xbox letters or PlayStation shapes),
+      the keys that press it and how: normal, double press, hold to activate, toggle, tap holds, tap twice. Press the
+      key on the board's keyboard or mouse to choose it, or pick it from a list.</td></tr>
+  <tr><td>Button steps and continuous play</td><td>Steps that run when a button is pressed, and loops that play
+      always, only when not in ADS or only in ADS.</td></tr>
+</table>
+<h3 id="phone-simple">A simple page: Basic, ✎ and ?</h3>
+<ul>
+  <li><strong>Basic / Advanced</strong> (top of each section): Basic shows the everyday settings, Advanced everything.</li>
+  <li><strong>?</strong> next to a setting's name shows what it means, in a few words. The page itself stays short:
+      the details are in this guide.</li>
+  <li><strong>✎</strong> (top right of a box) opens its extra choices, for example adding or removing profiles, or
+      changing what the board reads and sends. Tap it again to fold them away.</li>
+  <li><strong>Favorites</strong> start folded: tap to open. Controller favorites only show when a controller is plugged
+      into the board.</li>
+  <li><strong>Buttons</strong> show symbols (Xbox letters or PlayStation shapes), and stick directions show what moves
+      them: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> and the mouse with a mouse and keyboard, the stick
+      with a controller. <em>+ Additional mapping</em> adds another key: pick it from the list, or just press it on
+      the board's keyboard, mouse or controller.</li>
+  <li><strong>Button steps</strong> can have a name ("Reload", "Jump shot") instead of Step 1, Step 2. The name is kept
+      in the config, so the app and the page show the same.</li>
+  <li>Every number has <strong>−</strong> and <strong>+</strong> (hold to repeat) and a box to type the exact value.</li>
+  <li>Changes run on the board at once; <strong>Save</strong> keeps them after a restart.</li>
+  <li>Tap <strong>★</strong> next to a setting to put it on the home page: only what you star shows there. Favorites,
+      the look and Basic / Advanced are kept on the board, so every phone sees the same.</li>
+  <li>The page always shows the config the board runs: the one this app saved there, or the default one if the board
+      has none yet. If it's changed from the app while the page is open, the page loads it by itself (or asks, when
+      you have unsaved changes on the page). The same the other way: when this app connects to the board and the
+      board's config was changed on the page, the app opens it (or asks, when you have unsaved changes in the app).</li>
+  <li>Only in the PC app: the AI assistant, recordings, firmware updates, diagnostics files, the polling tool,
+      config codes and files, controller combos, keyboard + mouse output keys, and the controller tester.</li>
+  <li>Passwords never come back: the board keeps the Wi-Fi password and the PlayStation sign-in to itself, and
+      the page only shows that they're set.</li>
+  <li>One page at a time: opening it on a second phone takes over from the first. When the PC app is connected,
+      the app has the board and the page waits.</li>
+  <li>Anyone on the hotspot or your home network can open the page: keep the hotspot password private.</li>
+  <li>The page is in English for now.</li>
+  <li>To turn Wi-Fi off completely (no hotspot, home network, page or Remote Play): on the page, <em>Wi-Fi and this page › Turn Wi-Fi off</em>, or here, Connection › <em>Turn Wi-Fi off</em>. The board restarts once. Turn it back on here or over Bluetooth. A network cable to the router keeps working.</li>
+</ul>
+
+<h2 id="firmware">Firmware updates</h2>
+<p>Connection › <strong>Firmware updates…</strong> lists the board firmwares published on GitHub or at a link and
+installs any of them, newer or older, right from the app.</p>
+<ul>
+  <li><strong>Where firmware comes from</strong>: a GitHub <em>owner/repository</em> (its releases) or a link to a
+      firmware list (<code>.json</code>). <em>Check</em> lists the versions for this board's chip; the one it runs is
+      marked, ↑ newer, ↓ older.</li>
+  <li><strong>Install this version</strong>: the app downloads it, checks it, and sends it over the connection you
+      use (USB, Bluetooth or Wi-Fi). The board checks it again, restarts into it, and goes back to the previous
+      firmware by itself if the new one doesn't start properly. Your slots and settings stay.</li>
+  <li><strong>Install from a file…</strong>: a firmware file you have. Firmware is named like
+      <code>GM_0.26.8_beta</code>: <em>beta</em> is for testing, <em>prod</em> is the finished release. Use the
+      <code>_UPDATE.bin</code> file (keeps your settings) or <code>_app.bin</code>.</li>
+  <li><strong>Full flash over the UART…</strong>: only for a board that can't update itself any more. It uses the
+      <code>_FULL.bin</code> file, which wipes the board: its configs, and its certificate, which must be set again.</li>
+  <li>The board only accepts firmware signed by GeniusMapper, so a changed file is refused.</li>
+  <li><em>Tell me when a newer firmware is out</em>: checked each time the board connects; a line in the status bar
+      says so.</li>
+</ul>
+
+<h2 id="usb-calibrate">Turn speed on the board</h2>
+<p>Measure turn speed opens a board version: pick a <em>calibrate key</em> and a push time, save to the board,
+then in the game press the calibrate key. The board pushes the right stick fully right (LED
+blinks cyan) for that long. Count the circles and enter them.</p>
+
+<h2 id="usb-led">LED colors</h2>
+<table>
+  <tr><td>Red, green, blue</td><td>Starting (LED test)</td></tr>
+  <tr><td>Green</td><td>Working as a controller (short off-blink every 2 s)</td></tr>
+  <tr><td>White</td><td>Working as a keyboard + mouse</td></tr>
+  <tr><td>White / magenta flash</td><td>Key / mouse used</td></tr>
+  <tr><td>Profile color flash</td><td>Profile switched (1 green, 2 blue, 3 magenta, 4 yellow, 5 cyan…)</td></tr>
+  <tr><td>Amber, slow blink</td><td>Paused (pause hotkey)</td></tr>
+  <tr><td>Cyan, fast blink</td><td>Calibration push</td></tr>
+  <tr><td>Orange</td><td>No keyboard or mouse found</td></tr>
+  <tr><td>Yellow</td><td>The PC isn't reading the controller</td></tr>
+  <tr><td>Blue</td><td>Not connected to the PC yet</td></tr>
+  <tr><td>Red blinking</td><td>PC asleep</td></tr>
+  <tr><td>3 red blinks at start</td><td>The saved configuration couldn't be used; running the default</td></tr>
+  <tr><td>Blue, fast blink</td><td>Pairing is open (after holding View + Menu)</td></tr>
+  <tr><td>Orange, fast blink</td><td>A keyboard, mouse or controller was just unplugged</td></tr>
+  <tr><td>Purple</td><td>Waiting for the app (firmware update or repair; short off-blink once the app is connected)</td></tr>
+</table>
+
+<h2 id="remote-play">PlayStation Remote Play</h2>
+<p>The board can play on a PS5 over your home network. It connects to the PS5 the way the PS Remote Play app does,
+so the PS5 sees a DualSense and every PS5 game works. Nothing is plugged into the PS5, and your game never goes over
+the internet: only the sign-in does, once. The Remote Play part of the board is called <strong>GMRP</strong>.</p>
+<div class="note"><strong>Before you start, on the PS5:</strong>
+<ul>
+  <li>Settings › System › Remote Play › turn on <em>Enable Remote Play</em>.</li>
+  <li>To wake the PS5 from rest mode: Settings › System › Power Saving › Features Available in Rest Mode › turn on
+      <em>Stay Connected to the Internet</em> and <em>Enable Turning On PS5 from Network</em>.</li>
+  <li>The PS5 and the board must be on the same home network.</li>
+</ul></div>
+<p>Set it up once, from the app (Remote Play page, board plugged into this PC with USB) or from a phone (phone page ›
+⚙ Settings › Remote Play). Both have the same four steps:</p>
+<ol class="steps">
+  <li><strong>Network</strong>: a network cable from the board's Ethernet port to your router is the steadiest and
+      works as soon as it's plugged in. Or use <em>Wi-Fi</em>: the board needs the 2.4 GHz network (the app fills in
+      this PC's network and password).</li>
+  <li><strong>Sign in to PlayStation</strong>: Sony's sign-in page opens. Sign in with the account you play with. You
+      land on a nearly blank page that says "redirect": copy its whole address and paste it back (the app reads it by
+      itself). The board keeps only your account ID, never your password.</li>
+  <li><strong>Find your PS5</strong>: the board looks for PS5s on the network, on or in rest mode. Not found? Check the
+      PS5 settings above, or type its address (PS5: Settings › Network › View Connection Status).</li>
+  <li><strong>Pair</strong>: on the PS5, Settings › System › Remote Play › <em>Pair Device</em> shows an 8-digit code.
+      Type it and press <em>Pair</em>.</li>
+</ol>
+<p>That's it. From then on, whenever the board has power (a USB charger is enough), it wakes the PS5 and connects by
+itself. <em>Wake PS5</em> does it right away.</p>
+<ul>
+  <li><strong>What the PS5 gets</strong>: the controller plugged into the board as it is, or your mapping (mouse,
+      keyboard, remapped controller).</li>
+  <li><strong>Profiles</strong>: each Remote Play profile has its own PlayStation account and its own pairing, for
+      example one per family member. Pair each one once.</li>
+  <li>The PS5's rumble goes to the controller on the board.</li>
+  <li>Only one Remote Play can run at a time: close the PS Remote Play app on a phone or PC.</li>
+  <li><em>Forget pairing</em> removes the link with the PS5. You'll need a new code to pair again.</li>
+  <li>Laggy or cutting out? Use the Ethernet cable, or move the router closer. The board log (Diagnostics) shows each
+      GMRP step.</li>
+</ul>
+
+<h2 id="studio">Studio</h2>
+<p>The <strong>Studio</strong> menu holds the assistants and the creative tools: <strong>Assistant…</strong>, <strong>AI assistant (local)…</strong>, <strong>GM Assist…</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>) and <strong>Pattern Designer…</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>). They open in their own windows and follow your theme.</p>
+
+<h3 id="gm-assist">GM Assist</h3>
+<p>GM Assist watches the game's picture (a capture card, the screen or saved screenshots). When something you captured shows up again, a weapon icon or a word, it loads the pattern linked to it, and your play button plays it. It talks to the board over the serial cable (CH340); the app's board log pauses while GM Assist is open.</p>
+<ol>
+  <li><strong>Picture</strong>: pick the source and press <strong>Preview</strong>.</li>
+  <li><strong>Setups</strong>: press <strong>Add setup</strong>, then drag its scan region on the picture: where the target will show up. Set when to look (a key such as RMB, or all the time) and the play button.</li>
+  <li><strong>Targets</strong>: drag a capture box around the target and press <strong>Capture target</strong>. Link its .pattern with <strong>Browse…</strong>, or make one with <strong>Design…</strong>.</li>
+  <li><strong>Try it</strong> with <strong>Scan now</strong>, then press <strong>Start assist</strong>. <strong>STOP everything</strong> or <kbd>Esc</kbd> stops at once.</li>
+</ol>
+<ul>
+  <li><strong>Active mode</strong> hides the settings and shows only Start, STOP and what is armed, in large type.</li>
+  <li>Your setups and pictures are kept in Documents › Genius Mapper › GM Assist. Coming from the old separate GM Assist: <strong>Save kit…</strong> there, then <strong>Load kit…</strong> here.</li>
+  <li>Reading words needs Tesseract installed on the PC. Pictures work without it.</li>
+</ul>
+
+<h3 id="pattern-designer">Pattern Designer</h3>
+<p>Make a pattern: a path of moves with timing, for the mouse or a stick. GM Assist and GM Studio play it. Patterns are saved in Documents › Genius Mapper › Patterns.</p>
+<ul>
+  <li><strong>Click points</strong>: click each point in order, on the box or on a picture (<strong>Picture…</strong>), such as a recoil dot pattern.</li>
+  <li><strong>Timing</strong>: a fire rate in RPM (600 RPM = 100 ms between points) or a wait in ms. Decimals are kept: 810 RPM is 74.074 ms.</li>
+  <li><strong>Steps</strong>: every step can be typed exactly, with decimals. The board gets whole counts and milliseconds, and the leftover fractions carry to the next step, so the whole pattern lands exactly.</li>
+  <li><strong>Sticks</strong>: choose Left stick or Right stick. The box shows the stick's circle: its edge is a full push, with the angle around it (0° = up). Each step is where the stick is held; the table shows its angle and push, and either can be typed. The stick is let go at the end unless you untick it.</li>
+  <li><strong>Save .pattern…</strong> for GM Assist, <strong>Save .gms…</strong> for GM Script, <strong>Save .txt…</strong> for dx,dy,wait lines. <strong>Open…</strong> edits a saved one.</li>
+</ul>
+
+<h3 id="draw-pattern">Draw the shape</h3>
+<p>For anyone who can't hit small points precisely, for example with a tremor: draw the rough shape and let the app place the points.</p>
+<ol>
+  <li>Press <strong>Draw the shape</strong> and draw in the box. Lifting by accident just continues the line; <strong>Undo stroke</strong> takes back the last part.</li>
+  <li>Set <strong>Points</strong> (for example 35) and the fire rate (for example 600 RPM).</li>
+  <li><strong>Steady my line</strong> evens out a shaky line before the points are placed (0 = exactly as drawn).</li>
+  <li><strong>Spacing</strong>: <em>Random along the line</em> places each point somewhere in its own share of your line, in order; <em>Even</em> spaces them equally.</li>
+  <li>Press <strong>Generate</strong>. Change the count and the points are placed again; <strong>New random spots</strong> places them anew on the same line. Fine-tune any step in the table, then save.</li>
+</ol>
+
+<h2 id="diagnostics">Diagnostics &amp; the board log</h2>
+<p><strong>Board resources</strong> (CPU, memory, storage, temperature), <strong>Polling rate &amp; response</strong>,
+<strong>Reset USB devices</strong>. <strong>Read the board log</strong> shows what the board saw. Each line has a level
+(<strong>E</strong> error, <strong>W</strong> warning, <strong>I</strong> info) and a category: HUB (the hub and its
+port), DEV (devices plugged in and out), INPUT (reading devices), SYNC (timing), WATCH (the board's device checks),
+HEALTH (summaries), OUTPUT, APP, BT, STORE, SYS, USB. Pick a level and a category, or search, to see just what you're
+chasing; <em>Copy</em> and <em>Save…</em> to send it. <em>This app</em>: the app's own logs, your files folder, the
+self-test.</p>
+
+<h2 id="logs">Logs</h2>
+<p>Logging is off by default. In <strong>Tools › Logs</strong>:</p>
+<ul>
+  <li><strong>Log errors</strong>: errors plus start / stop / pause, which is enough for most troubleshooting.</li>
+  <li><strong>Log presses and events too</strong>: also every key and button press and every controller
+      button change. Turn it on only while reproducing a problem.</li>
+  <li><strong>Open log folder</strong>: opens <code>Documents\Genius Mapper\Logs</code>.</li>
+  <li><strong>Open my files folder</strong>: opens <code>Documents\Genius Mapper</code> (configurations,
+      recordings, backgrounds).</li>
+</ul>
+<p>The current log is <code>genius_mapper.log</code> (plain text). When it reaches 2 MB it's compressed
+to <code>.gz</code> (about 10× smaller) and a new one starts. Only the newest 4 compressed files are kept,
+so the folder stays under about 10 MB.</p>
+
+<h2 id="share-logs">Share logs with support</h2>
+<p>When something goes wrong, a log shows us what the board saw. Turn logging on, make the problem happen, then send
+the log by email. The file is never more than 5 MB, so it goes through any email.</p>
+<ol class="steps">
+  <li>Open <strong>About › Logs</strong> (in the app, or on the phone page).</li>
+  <li>Turn on <strong>Logging</strong>. The board keeps logging, even after a restart, until you turn it off.</li>
+  <li>Play until the problem happens again.</li>
+  <li>Tap <strong>Share</strong> on a phone, or <strong>Email logs</strong> in the app. On a phone, pick your email app:
+      the file is already attached. Send it to <strong>laib.fab@gmail.com</strong> (the page has a button to copy the
+      address). In the app, the email opens with the address and subject filled in: drag the file from the folder that
+      opens into the email.</li>
+  <li>Turn <strong>Logging</strong> off when you're done.</li>
+</ol>
+<p>The subject has your board ID and firmware, so we know which board it is. The file holds the board's log, what's
+plugged into it and how the board is set up (and the app's log, from the PC). It never holds passwords.
+<em>Copy</em> puts the same report on the clipboard.</p>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+  <tr><th>Problem</th><th>Try this</th></tr>
+  
+  
+  <tr><td>Right stick doesn't move</td><td>Check the Mouse picker: the selected mouse may not be the one
+      you're using, or it was unplugged (the status line warns). Try <em>Any mouse</em>.</td></tr>
+  <tr><td>Right stick dips toward center while moving</td><td>Raise <em>Hold through pauses</em> (Advanced › Right stick › Main), e.g. to 60–80 ms.</td></tr>
+  <tr><td>Right stick keeps hitting full push</td><td>Raise the cm/360 value (slower), or lower <em>Max output</em>. Watch the live x / y values while you move.</td></tr>
+  <tr><td>One full turn doesn't match the cm/360 value</td><td>Check the DPI in the main window, then run <em>Calibrate…</em> for this app. Use the Linear curve; other curves change the feel on purpose.</td></tr>
+  <tr><td>Small mouse movements do nothing</td><td>The app ignores small stick pushes (its own deadzone). Lower the cm/360 value or pick a curve with a faster start.</td></tr>
+  <tr><td>Stick feels jittery</td><td>Choose a steadier smoothing (Balanced, Steady or Adaptive · precise); see <a href="#smoothing">Smoothing in detail</a>.</td></tr>
+  <tr><td>Stick feels laggy</td><td>Try Smoothing › Adaptive · precise or Kalman · fast (see <a href="#smoothing">Smoothing in detail</a>); check the polling rate is at least 250 Hz.</td></tr>
+  <tr><td>The phone page doesn't open</td><td>The phone must be on the same network as the board. Try
+      <strong>http://geniusmapper</strong>, or join the board's Wi-Fi <strong>GeniusMapper-XXXX</strong> (password
+      geniusmapper): the page opens by itself.</td></tr>
+  <tr><td>"Not paired" on the phone or over Bluetooth</td><td>Hold <strong>View + Menu</strong> on the board's controller
+      for 3 seconds. See <a href="#usb-modes">Pairing</a>.</td></tr>
+  <tr><td>Remote Play can't find the PS5</td><td>The PS5 must be on, or in rest mode with <em>Stay Connected to the
+      Internet</em> on, and on the same network. Or type its address. See
+      <a href="#remote-play">PlayStation Remote Play</a>.</td></tr>
+  
+  
+  <tr><td>Stick drifts</td><td>Raise its inner deadzone (Advanced › Controller).</td></tr>
+  <tr><td>No rumble</td><td>Tick Rumble, then Stop and Start. Some controllers only rumble over USB.</td></tr>
+  <tr><td>The record button does nothing</td><td>Pick it on the Recordings page, then save the config to the board.</td></tr>
+  <tr><td>A recording plays too early in a game</td><td>The game was slower than when you recorded: on the Recordings page, lengthen the wait before that step.</td></tr>
+  <tr><td>A key seems stuck</td><td>Press the hotkey twice (pause, resume). That resets every behavior.</td></tr>
+  <tr><td>Something else</td><td><a href="#share-logs">Share logs with support</a>: turn on Logging, make it
+      happen again, then send the log.</td></tr>
+</table>
+
+<h2 id="limits">Good to know</h2>
+<ul>
+  
+  <li>The keyboard picker is saved with the profile, but every keyboard drives the controller.</li>
+  <li><strong>One controller in, one virtual controller out.</strong> Keyboard keys still work as inputs in
+      controller mode if you map them.</li>
+  <li>Not supported: the PlayStation touchpad as a mouse, gyro and the light bar.</li>
+  <li>Nothing has to run on the PC while you play: once your config is saved to the board, you can close the app.</li>
+</ul>
+</main>
+<script>
+(function () {
+  const input = document.getElementById("q");
+  const box = document.getElementById("results");
+  const main = document.querySelector("main");
+  const heads = Array.from(main.querySelectorAll("h1, h2"));
+  let timer = null;
+
+  function clear() {
+    main.querySelectorAll("mark.hit").forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
+    main.normalize();
+    box.hidden = true;
+    box.innerHTML = "";
+  }
+
+  function sectionOf(node) {
+    let title = "Genius Mapper guide";
+    for (const h of heads) {
+      if (h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) title = h.textContent;
+      else break;
+    }
+    return title;
+  }
+
+  function escapeHtml(t) {
+    return t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function search(query) {
+    clear();
+    const q = query.trim();
+    if (q.length < 2) return;
+    const lower = q.toLowerCase();
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const p = n.parentElement;
+        if (!p || p.closest("svg, script, style")) return NodeFilter.FILTER_REJECT;
+        return n.nodeValue.toLowerCase().includes(lower) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const hits = [];
+    for (const node of nodes) {
+      const text = node.nodeValue, low = text.toLowerCase(), frag = document.createDocumentFragment();
+      let i = 0, at;
+      while ((at = low.indexOf(lower, i)) !== -1) {
+        frag.append(text.slice(i, at));
+        const mark = document.createElement("mark");
+        mark.className = "hit";
+        mark.textContent = text.slice(at, at + q.length);
+        mark.dataset.n = hits.length;
+        frag.append(mark);
+        hits.push({ mark, before: text.slice(Math.max(0, at - 40), at), word: text.slice(at, at + q.length),
+                    after: text.slice(at + q.length, at + q.length + 50) });
+        i = at + q.length;
+      }
+      frag.append(text.slice(i));
+      node.replaceWith(frag);
+    }
+    box.hidden = false;
+    if (!hits.length) {
+      box.innerHTML = '<div class="count">No matches for "' + escapeHtml(q) + '"</div>';
+      return;
+    }
+    const shown = hits.slice(0, 40);
+    let html = '<div class="count">' + hits.length + " match" + (hits.length === 1 ? "" : "es") +
+               (hits.length > shown.length ? ", first " + shown.length + " listed" : "") + "</div>";
+    for (const h of shown) {
+      html += '<a href="#" data-n="' + h.mark.dataset.n + '"><b>' + escapeHtml(sectionOf(h.mark)) + "</b><span>" +
+              (h.before.length >= 40 ? "…" : "") + escapeHtml(h.before) + "<mark>" + escapeHtml(h.word) +
+              "</mark>" + escapeHtml(h.after) + (h.after.length >= 50 ? "…" : "") + "</span></a>";
+    }
+    box.innerHTML = html;
+  }
+
+  box.addEventListener("click", e => {
+    const a = e.target.closest("a[data-n]");
+    if (!a) return;
+    e.preventDefault();
+    main.querySelectorAll("mark.hit.current").forEach(m => m.classList.remove("current"));
+    const mark = main.querySelector('mark.hit[data-n="' + a.dataset.n + '"]');
+    if (mark) {
+      mark.classList.add("current");
+      mark.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+  input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => search(input.value), 120); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Escape") { input.value = ""; clear(); }
+    if (e.key === "Enter") { const first = box.querySelector("a[data-n]"); if (first) first.click(); }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+  });
+})();
+</script>
+</body>
+</html>
